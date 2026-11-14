@@ -1,0 +1,13 @@
+This project builds on:
+
+- ReAttention, https://github.com/OpenMOSS/ReAttention
+  MIT License, Copyright (c) 2024 OpenMOSS.
+  reattn_v2/span_order.py reproduces the span-gathering logic of
+  re_attention/cache_utils_v0921.py (recall_operation_for_full) for testing.
+  Any patch to cache_utils_v0921.py added to this repo is a derivative of that MIT-licensed file.
+
+- OpenCompass, https://github.com/open-compass/opencompass
+  The configs in configs/ follow OpenCompass config conventions and import its datasets.
+  Check OpenCompass's licence before redistributing any of its files; none are included here.
+
+Model weights (Llama 2, Meta licence) and benchmark data (LongBench, NeedleBench) are not included.
