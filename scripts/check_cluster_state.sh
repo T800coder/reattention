@@ -56,6 +56,16 @@ grep -n "using_static_cache =" "$PKG/re_attention_llama.py"
 section "tail of opencompass/models/__init__.py"
 tail -5 "$OC/opencompass/models/__init__.py"
 
+section "July base configs used by make_configs.py (model block of each)"
+for f in eval_reattn_mini.py eval_reattn_mini_fullattn_ntk8.py eval_reattn_niah_phase2_64k.py; do
+  echo "--- $f"
+  if [ -f "$OC/eval/$f" ]; then sha256sum "$OC/eval/$f"; grep -n -E "abbr=|local_size|recall_clip|rope_scaling|long_bench_cat|max_out_len|work_dir|import .*datasets" "$OC/eval/$f"
+  else echo "MISSING"; fi
+done
+
+section "needlebench dataset config folder"
+ls "$OC/opencompass/configs/datasets/needlebench/needlebench/" 2>&1 | head -40
+
 section "LongBench dataset configs available"
 ls "$OC/opencompass/configs/datasets/longbench/"
 

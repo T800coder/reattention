@@ -62,3 +62,15 @@ def test_f2_configs_fit():
     for clip, local in [(31, 3072), (15, 3584)]:
         cfg = dict(JULY, recall_clip=clip, local_size=local)
         assert validate(cfg, native_window=4096) == 32 + clip * 32 + local
+
+
+def test_rope_mix_validated():
+    validate(dict(JULY, rope_mix=[10000.0, 13000.0]), native_window=4096)
+    for bad in ([13000.0, 10000.0], [10000.0], "x", [0, 1]):
+        with pytest.raises(ConfigError, match="rope_mix"):
+            validate(dict(JULY, rope_mix=bad), native_window=4096)
+
+
+def test_relevance_order_needs_clip():
+    with pytest.raises(ConfigError):
+        validate(dict(JULY, span_order="relevance", recall_clip=-1), native_window=4096)

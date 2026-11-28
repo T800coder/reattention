@@ -5,3 +5,5 @@ upstream_patched/
 *.log
 *.err
 outputs/
+configs/generated/
+state/

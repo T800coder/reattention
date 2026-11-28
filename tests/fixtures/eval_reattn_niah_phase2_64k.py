@@ -1,8 +1,3 @@
-# M0 (ReAttention, 16-bit cache) at 64K, depths 25 and 50, 30 trials per depth.
-# Serves two purposes:
-#   1. Reproduction check: trials 0-9 must match job 271582's saved predictions.
-#   2. Baseline for the middle-of-document screen (F1, F2, F3 and the T>1 control).
-# re_attn_config identical to every July ReAttention run.
 from mmengine.config import read_base
 from opencompass.runners import LocalRunner
 from opencompass.partitioners import NaivePartitioner
@@ -12,10 +7,16 @@ from opencompass.models import ReAttentionCausalLM
 import torch
 
 with read_base():
-    from opencompass.configs.datasets.needlebench.needlebench.needlebench_single_v2_64k_d25d50_n30 import needlebench_en_datasets
+    from opencompass.configs.datasets.needlebench.needlebench.needlebench_phase2_64k import needlebench_origin_en_datasets
+    from opencompass.configs.datasets.needlebench.needlebench.needlebench_phase2_summarizer import needlebench_phase2_summarizer as summarizer
 
-datasets = list(needlebench_en_datasets)
+datasets = []
+datasets += needlebench_origin_en_datasets
 
+# Same re_attn_config already established/approved in eval_reattn_mini.py's
+# corrected (attention-scope-fixed) configuration -- current ReAttention
+# settings, unchanged, per Phase 2 instruction not to alter chunk_size etc.
+# without asking.
 re_attn_config = {
     'global_size': 32, 'mid_size': 4, 'span_size': 32,
     'local_size': 2048, 'chunk_size': 256,
@@ -30,7 +31,7 @@ re_attn_config = {
 models = [
     dict(
         type=ReAttentionCausalLM,
-        abbr='llama2_7b-v2-m0-niah64k-d25d50-n30',
+        abbr='llama2_7b-reattn-niah-phase2-64k',
         path='/home/rethinkingai-self/24b0400/models/Llama-2-7b-chat-hf',
         model_type='llama',
         tokenizer_path='/home/rethinkingai-self/24b0400/models/Llama-2-7b-chat-hf',
@@ -48,7 +49,7 @@ models = [
     )
 ]
 
-work_dir = './outputs/v2_m0_niah64k_d25d50_n30/'
+work_dir = './outputs/niah_phase2_64k/'
 
 infer = dict(
     partitioner=dict(type=NaivePartitioner),
@@ -57,6 +58,9 @@ infer = dict(
 
 eval = dict(
     partitioner=dict(type=NaivePartitioner),
-    runner=dict(type=LocalRunner, max_num_workers=8,
-                task=dict(type=OpenICLEvalTask, dump_details=True)),
+    runner=dict(
+        type=LocalRunner,
+        max_num_workers=8,
+        task=dict(type=OpenICLEvalTask, dump_details=True),
+    ),
 )

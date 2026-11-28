@@ -31,6 +31,7 @@ KNOWN_EXTRA_KEYS = {
     "value_compress_ratio", # same
     "attn_temperature",     # read from additional_params since the July fix
     "span_order",           # fix F1; read from additional_params
+    "rope_mix",             # fix F3: [theta_min, theta_max]; read from additional_params
 }
 
 RECALL_OPTIONS_WITH_SELECTION = {"default", "whole", "prefill_only", "generate_only"}
@@ -61,6 +62,12 @@ def check_keys(cfg: dict) -> None:
         raise ConfigError(f"span_order must be one of {sorted(SPAN_ORDERS)}, got {cfg['span_order']!r}")
     if "attn_temperature" in cfg and not (cfg["attn_temperature"] > 0):
         raise ConfigError("attn_temperature must be > 0")
+    if "rope_mix" in cfg:
+        rm = cfg["rope_mix"]
+        if not (isinstance(rm, (list, tuple)) and len(rm) == 2 and 0 < rm[0] <= rm[1]):
+            raise ConfigError("rope_mix must be [theta_min, theta_max] with 0 < theta_min <= theta_max")
+    if cfg.get("span_order", "position") != "position" and cfg.get("recall_clip", -1) < 0:
+        raise ConfigError("span_order other than 'position' needs recall_clip >= 0")
 
 
 def check_scope(cfg: dict, native_window: int) -> int:

@@ -17,7 +17,9 @@ Author: Ishitva Yadav, IIT Bombay. Started as a SURP 2026 project under Prof. Ad
 | Truncation baseline (B0) | Config ready, not run |
 | Memory and speed profile | Script ready, not run |
 | Confidence intervals | Script ready, not run |
-| Middle-of-document fixes | F1 implemented and unit tested; not run |
+| 4 more LongBench tasks, INT8 on LongBench | Configs ready, not run |
+| Middle-of-document fixes F1, F2, F3 | Implemented and tested on CPU; not run |
+| LLaMA-3-8B-Instruct | Configs ready (authors' own settings), not run |
 
 Every number in [results/](results/) comes from a saved job ID. Anything not yet run says so.
 
@@ -27,12 +29,19 @@ Every number in [results/](results/) comes from a saved job ID. Anything not yet
 | --- | --- |
 | `reattn_v2/config_guard.py` | Refuses configs whose attention scope exceeds the native window, and unknown config keys. Both caused real bugs in July. |
 | `reattn_v2/span_order.py` | Fix F1: put the most relevant selected spans next to the question. `position` mode is tested equal to upstream. |
+| `reattn_v2/rope_mix.py` | Fix F3: CoPMix head-wise RoPE bases, applied after selection. Equal bases reproduce upstream. |
 | `reattn_v2/stats.py` | Bootstrap confidence intervals, paired differences |
+| `reattn_v2/runs.py` | Every run in the study, declared once |
+| `reattn_v2/derive.py` | Builds each run's config from its July config by appending declared overrides only |
 | `scripts/score_with_ci.py` | Per-sample scores from a finished OpenCompass run, checked against the reported score |
 | `scripts/profile_memory_speed.py` | Peak memory, prefill and decode speed on a saved July prompt |
+| `scripts/patch_fixes.py` | Adds F1 and F3 to the cluster code, off by default |
+| `scripts/screen_verdict.py` | Phase 3 pass/fail against the mark fixed before running |
+| `scripts/build_results.py` | Results tables from scoring files only |
 | `scripts/*.sh` | Cluster state check, package setup, job preamble, config install |
-| `configs/` | OpenCompass eval and dataset configs |
-| `jobs/` | SLURM job scripts for Prajna |
+| `configs/` | NIAH dataset config; generated eval configs land in `configs/generated/` |
+| `jobs/` | One generic SLURM job, a submit script that allows one job at a time, profile and gate jobs |
+| `writeup/draft.md` | Two-page write-up, measured numbers only |
 | `tests/` | CPU tests; run with `python -m pytest` |
 
 The INT8 patch itself lives in the patched `cache_utils_v0921.py` on the cluster. It is
