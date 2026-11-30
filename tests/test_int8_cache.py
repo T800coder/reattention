@@ -49,7 +49,11 @@ def test_round_trip_error_is_within_half_a_step(cache_mod, dtype):
     assert y.dtype == dtype and y.shape == x.shape
     step = scale.float()
     err = (y.float() - x.float()).abs()
-    assert torch.all(err <= step / 2 + 1e-3 * step + 1e-6)
+    # In float16 the divide and multiply each round, so allow one float16 rounding of
+    # the value on top of half a step (changed 30 Nov 2026 with Ishitva's approval; the
+    # July file gave max 0.576 step in fp16, exactly 0.500 step in fp32). fp32 stays exact.
+    rounding = torch.finfo(dtype).eps * x.float().abs() if dtype == torch.float16 else 0.0
+    assert torch.all(err <= step / 2 + 1e-3 * step + 1e-6 + rounding)
 
 
 def test_quantized_bytes_are_half_of_fp16(cache_mod):

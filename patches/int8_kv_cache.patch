@@ -1,0 +1,165 @@
+--- cache_utils_v0921.py.bak_before_int8_kv	2026-07-27 14:31:48.000000000 +0530
++++ cache_utils_v0921.py.bak_before_selection_debug	2026-07-29 14:07:54.000000000 +0530
+@@ -427,6 +427,8 @@
+         self.cache_config = re_attn_config
+         self.key_cache: List[torch.Tensor] = []
+         self.value_cache: List[torch.Tensor] = []
++        self.key_cache_scale: List[torch.Tensor] = []
++        self.value_cache_scale: List[torch.Tensor] = []
+         self.query_cache: List[torch.Tensor] = []
+         self.ids_cache: List[torch.Tensor] = []
+ 
+@@ -447,6 +449,17 @@
+         self._seen_tokens = 0  # Used in `generate` to keep tally of how many tokens the cache has seen
+         self._generate_tokens = 0
+ 
++    @staticmethod
++    def _quantize_kv(tensor: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
++        """Per-token, per-head symmetric int8 quantization along head_dim."""
++        scale = tensor.abs().amax(dim=-1, keepdim=True).clamp(min=1e-8) / 127.0
++        quantized = (tensor / scale).round().clamp(-127, 127).to(torch.int8)
++        return quantized, scale
++
++    @staticmethod
++    def _dequantize_kv(quantized: torch.Tensor, scale: torch.Tensor, dtype: torch.dtype) -> torch.Tensor:
++        return quantized.to(dtype) * scale
++
+     def __getitem__(self, layer_idx: int) -> List[Tuple[torch.Tensor]]:
+         """
+         Support for backwards-compatible `past_key_value` indexing, e.g. `past_key_value[0][0].shape[2]` to get the
+@@ -477,6 +490,10 @@
+         self.key_cache = []
+         del self.value_cache
+         self.value_cache = []
++        del self.key_cache_scale
++        self.key_cache_scale = []
++        del self.value_cache_scale
++        self.value_cache_scale = []
+         del self.query_cache
+         self.query_cache = []
+         if self.cache_config.score_record:
+@@ -550,24 +567,40 @@
+ 
+         # Update the cache
+         if len(self.key_cache) <= layer_idx:
+-            self.key_cache.append(key_states)
+-            self.value_cache.append(value_states)
++            key_q, key_s = self._quantize_kv(key_states)
++            value_q, value_s = self._quantize_kv(value_states)
++            self.key_cache.append(key_q)
++            self.value_cache.append(value_q)
++            self.key_cache_scale.append(key_s)
++            self.value_cache_scale.append(value_s)
+             if self.cache_config.q_cache_len > 1:
+                 self.query_cache.append(query_states[..., -q_cache_len:, :])
+-            return self.key_cache[layer_idx], self.value_cache[layer_idx], None, None
++            return key_states, value_states, None, None
+         else:
+-            self.key_cache[layer_idx] = torch.cat([self.key_cache[layer_idx], key_states], dim=-2)
+-            self.value_cache[layer_idx] = torch.cat([self.value_cache[layer_idx], value_states], dim=-2)
+-            
++            key_q, key_s = self._quantize_kv(key_states)
++            value_q, value_s = self._quantize_kv(value_states)
++            self.key_cache[layer_idx] = torch.cat([self.key_cache[layer_idx], key_q], dim=-2)
++            self.value_cache[layer_idx] = torch.cat([self.value_cache[layer_idx], value_q], dim=-2)
++            self.key_cache_scale[layer_idx] = torch.cat([self.key_cache_scale[layer_idx], key_s], dim=-2)
++            self.value_cache_scale[layer_idx] = torch.cat([self.value_cache_scale[layer_idx], value_s], dim=-2)
++
+         if not self.check_recall(is_generate=(query_states.shape[-2] == 1)):
+             if self.cache_config.q_cache_len > 1:
+                 self.query_cache[layer_idx] = query_states[..., -q_cache_len:, :]
+-            return self.key_cache[layer_idx], self.value_cache[layer_idx], None, None
++            key_full = self._dequantize_kv(self.key_cache[layer_idx], self.key_cache_scale[layer_idx], query_states.dtype)
++            value_full = self._dequantize_kv(self.value_cache[layer_idx], self.value_cache_scale[layer_idx], query_states.dtype)
++            return key_full, value_full, None, None
+         elif self.cache_config.mid_size == 0:
+-            key_cache = torch.cat([self.key_cache[layer_idx][..., :self.cache_config.global_size, :], 
++            key_cache_q = torch.cat([self.key_cache[layer_idx][..., :self.cache_config.global_size, :],
+                                                    self.key_cache[layer_idx][..., -self.cache_config.local_size:, :], ], dim=-2)
+-            value_cache = torch.cat([self.value_cache[layer_idx][..., :self.cache_config.global_size, :], 
++            key_cache_s = torch.cat([self.key_cache_scale[layer_idx][..., :self.cache_config.global_size, :],
++                                                   self.key_cache_scale[layer_idx][..., -self.cache_config.local_size:, :], ], dim=-2)
++            value_cache_q = torch.cat([self.value_cache[layer_idx][..., :self.cache_config.global_size, :],
+                                                      self.value_cache[layer_idx][..., -self.cache_config.local_size:, :]], dim=-2)
++            value_cache_s = torch.cat([self.value_cache_scale[layer_idx][..., :self.cache_config.global_size, :],
++                                                     self.value_cache_scale[layer_idx][..., -self.cache_config.local_size:, :]], dim=-2)
++            key_cache = self._dequantize_kv(key_cache_q, key_cache_s, query_states.dtype)
++            value_cache = self._dequantize_kv(value_cache_q, value_cache_s, query_states.dtype)
+             return key_cache, value_cache, None, None
+         else:
+             batch, num_attention_heads, qlen, head_dim = query_states.shape
+@@ -581,10 +614,14 @@
+             local_size = self.cache_config.local_size - (128 - mod_len)
+             mid_size = max(self._seen_tokens - global_size - local_size, 0)
+ 
+-            key_global = self.key_cache[layer_idx][..., :global_size, :]
+-            value_global = self.value_cache[layer_idx][..., :global_size, :]
+-            key_local = self.key_cache[layer_idx][..., -local_size:, :]
+-            value_local = self.value_cache[layer_idx][..., -local_size:, :]
++            key_global = self._dequantize_kv(self.key_cache[layer_idx][..., :global_size, :],
++                                              self.key_cache_scale[layer_idx][..., :global_size, :], query_states.dtype)
++            value_global = self._dequantize_kv(self.value_cache[layer_idx][..., :global_size, :],
++                                                self.value_cache_scale[layer_idx][..., :global_size, :], query_states.dtype)
++            key_local = self._dequantize_kv(self.key_cache[layer_idx][..., -local_size:, :],
++                                             self.key_cache_scale[layer_idx][..., -local_size:, :], query_states.dtype)
++            value_local = self._dequantize_kv(self.value_cache[layer_idx][..., -local_size:, :],
++                                               self.value_cache_scale[layer_idx][..., -local_size:, :], query_states.dtype)
+             if self.cache_config.q_cache_len > 1:
+                 self.query_cache[layer_idx] = query_states[..., -self.cache_config.q_cache_len:, :] \
+                     if qlen != 1 else torch.cat([self.query_cache[layer_idx][..., 1:, :], query_states], dim=-2)
+@@ -592,27 +629,32 @@
+             
+             # recall_type in ['qk', 'qk_pe', 'k', 'v', 'qkv', 'qkv_pe', 'qkv2', 'qkv2_pe', ] 
+ 
++            key_cache_full = self._dequantize_kv(self.key_cache[layer_idx], self.key_cache_scale[layer_idx], query_states.dtype)
++
+             if self.cache_config.recall_type in ['qk', 'qk_pe']:
+                 recall_q = query_states
+-                recall_k = self.key_cache[layer_idx]
++                recall_k = key_cache_full
+             elif self.cache_config.recall_type in ['qkv', 'qkv_pe']:
++                value_cache_full = self._dequantize_kv(self.value_cache[layer_idx], self.value_cache_scale[layer_idx], query_states.dtype)
+                 recall_q = query_states
+-                recall_k = self.key_cache[layer_idx] * torch.norm(self.value_cache[layer_idx], p=1, dim=-1, keepdim=True)
++                recall_k = key_cache_full * torch.norm(value_cache_full, p=1, dim=-1, keepdim=True)
+             elif self.cache_config.recall_type in ['qkv2', 'qkv2_pe']:
++                value_cache_full = self._dequantize_kv(self.value_cache[layer_idx], self.value_cache_scale[layer_idx], query_states.dtype)
+                 recall_q = query_states
+-                recall_k = self.key_cache[layer_idx] * torch.norm(self.value_cache[layer_idx], p=2, dim=-1, keepdim=True)
++                recall_k = key_cache_full * torch.norm(value_cache_full, p=2, dim=-1, keepdim=True)
+             elif self.cache_config.recall_type == 'k':
+                 recall_q = key_states
+-                recall_k = self.key_cache[layer_idx]
++                recall_k = key_cache_full
+             elif self.cache_config.recall_type == 'v':
++                value_cache_full = self._dequantize_kv(self.value_cache[layer_idx], self.value_cache_scale[layer_idx], query_states.dtype)
+                 recall_q = value_states
+-                recall_k = self.value_cache[layer_idx]
++                recall_k = value_cache_full
+             else:
+                 print('not supported yet !', flush=True)
+                 import sys; sys.exit()
+-            
++
+             if 'pe' in self.cache_config.recall_type:
+-                cos, sin = self.rotary_emb(self.value_cache[layer_idx])  # , position_ids
++                cos, sin = self.rotary_emb(self.value_cache_scale[layer_idx])  # , position_ids -- scale tensor used only for its shape/dtype (bf16), not int8 values
+                 recall_q, recall_k = apply_rotary_pos_emb(recall_q, recall_k, cos.to(query_states.device), sin.to(query_states.device))
+ 
+             if qlen != 1 and self.cache_config.mid_size in [1, 4]:
+@@ -637,8 +679,13 @@
+ 
+             idx_reserved_key = fetch_seq_ids[None, None, :, None].expand(-1, num_key_value_heads, -1, head_dim)
+             idx_reserved_value = fetch_seq_ids[None, None, :, None].expand(-1, num_key_value_heads, -1, head_dim)
+-            key_select = torch.gather(self.key_cache[layer_idx], dim=-2, index=idx_reserved_key)
+-            value_select = torch.gather(self.value_cache[layer_idx], dim=-2, index=idx_reserved_value)
++            idx_reserved_scale = fetch_seq_ids[None, None, :, None].expand(-1, num_key_value_heads, -1, 1)
++            key_select_q = torch.gather(self.key_cache[layer_idx], dim=-2, index=idx_reserved_key)
++            key_select_s = torch.gather(self.key_cache_scale[layer_idx], dim=-2, index=idx_reserved_scale)
++            value_select_q = torch.gather(self.value_cache[layer_idx], dim=-2, index=idx_reserved_value)
++            value_select_s = torch.gather(self.value_cache_scale[layer_idx], dim=-2, index=idx_reserved_scale)
++            key_select = self._dequantize_kv(key_select_q, key_select_s, query_states.dtype)
++            value_select = self._dequantize_kv(value_select_q, value_select_s, query_states.dtype)
+ 
+             global_range = torch.arange(global_size).to(fetch_seq_ids.device)
+             local_range = torch.arange(self._seen_tokens - local_size, self._seen_tokens).to(fetch_seq_ids.device)
