@@ -25,7 +25,7 @@ export PYTHONPATH=~/reattention-v2:${PYTHONPATH:-}
   sha256sum "$OC"/opencompass/models/re_attention/*.py "$OC"/opencompass/models/re_attention_int8/*.py 2>/dev/null
 } > "$MAN/manifest.txt"
 
-DIRTY=$(git -C "$OC" status --porcelain -- opencompass/models opencompass/configs eval)
+DIRTY=$(git -C "$OC" status --porcelain -- opencompass/models opencompass/configs opencompass/datasets eval)
 if [ -n "$DIRTY" ]; then
   echo "REFUSED: uncommitted changes in shared code:" | tee -a "$MAN/manifest.txt"
   echo "$DIRTY" | tee -a "$MAN/manifest.txt"
