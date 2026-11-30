@@ -86,7 +86,9 @@ def per_sample(rows, eval_cfg):
     params = inspect.signature(evaluator.score).parameters
     out = []
     for r in rows:
-        kwargs = dict(predictions=[pred_post(r["prediction"])], references=[gold_post(r["gold"])])
+        # NeedleBenchOriginEvaluator.score names its gold argument `gold`; most others use `references`.
+        gold_key = "gold" if "gold" in params and "references" not in params else "references"
+        kwargs = {"predictions": [pred_post(r["prediction"])], gold_key: [gold_post(r["gold"])]}
         if "test_set" in params:
             kwargs["test_set"] = None
         res = evaluator.score(**kwargs)
