@@ -1,0 +1,44 @@
+{
+ "cache": "int8",
+ "prompt_file": "/home/rethinkingai-self/24b0400/opencompass/outputs/niah_phase2_64k/20260727_144505/predictions/llama2_7b-reattn-niah-phase2-64k/Length64000Depth50_origin_en_128k.json",
+ "index": "0",
+ "prompt_sha256": "c16a04089bbe109a3902093004c5a421ece6323b9d52220eb29b50d387fed601",
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "torch": "2.4.1+cu121",
+ "cache_file_sha256": "8eee4b2c0dc9daa5fd58edc75a865f67794f77ea7eaeb782794472dad26b45b3",
+ "model_dtype": "torch.float16",
+ "input_tokens": 71715,
+ "weights_allocated_bytes": 13476847616,
+ "runs": [
+  {
+   "total_s": 199.96546698361635,
+   "prefill_s": 71.59744169842452,
+   "peak_allocated_bytes": 33828918784,
+   "peak_reserved_bytes": 50138710016,
+   "prefill_tok_per_s": 1001.6419343874136,
+   "decode_tok_per_s": 0.24149315946185293,
+   "reproduces_saved_prediction": false,
+   "output_head": "the Magic Essence. The Magic Essence is a powerful artifact that has the ability to grant wishes. It is hidden deep with"
+  },
+  {
+   "total_s": 115.02842304389924,
+   "prefill_s": 81.87806037720293,
+   "peak_allocated_bytes": 33827829248,
+   "peak_reserved_bytes": 50222596096,
+   "prefill_tok_per_s": 875.8756578943998,
+   "decode_tok_per_s": 0.9351330575681267,
+   "reproduces_saved_prediction": false,
+   "output_head": "the Magic Essence. The Magic Essence is a powerful artifact that has the ability to grant wishes. It is hidden deep with"
+  },
+  {
+   "total_s": 121.2287775427103,
+   "prefill_s": 102.15412163734436,
+   "peak_allocated_bytes": 33827829248,
+   "peak_reserved_bytes": 50222596096,
+   "prefill_tok_per_s": 702.0274742765076,
+   "decode_tok_per_s": 1.6251931439182241,
+   "reproduces_saved_prediction": false,
+   "output_head": "the Magic Essence. The Magic Essence is a powerful artifact that has the ability to grant wishes. It is hidden deep with"
+  }
+ ]
+}

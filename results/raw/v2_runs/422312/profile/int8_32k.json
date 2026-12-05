@@ -1,0 +1,44 @@
+{
+ "cache": "int8",
+ "prompt_file": "/home/rethinkingai-self/24b0400/opencompass/outputs/niah_phase2_32k/20260727_144505/predictions/llama2_7b-reattn-niah-phase2-32k/Length32000Depth50_origin_en_128k.json",
+ "index": "0",
+ "prompt_sha256": "2337e4fc6fcafab0ca2db08848299f77041a982b814ed2bb6ad2472bfd3c90da",
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "torch": "2.4.1+cu121",
+ "cache_file_sha256": "8eee4b2c0dc9daa5fd58edc75a865f67794f77ea7eaeb782794472dad26b45b3",
+ "model_dtype": "torch.float16",
+ "input_tokens": 35336,
+ "weights_allocated_bytes": 13476847616,
+ "runs": [
+  {
+   "total_s": 105.58463300205767,
+   "prefill_s": 23.682788625359535,
+   "peak_allocated_bytes": 23560010240,
+   "peak_reserved_bytes": 30498881536,
+   "prefill_tok_per_s": 1492.0540211283312,
+   "decode_tok_per_s": 0.37850185470084236,
+   "reproduces_saved_prediction": false,
+   "output_head": "the Magic Essence. This is mentioned in paragraph 18 of the document, which states that the country has a legendary item"
+  },
+  {
+   "total_s": 28.428221716545522,
+   "prefill_s": 23.93728525005281,
+   "peak_allocated_bytes": 23555224064,
+   "peak_reserved_bytes": 30454841344,
+   "prefill_tok_per_s": 1476.1907890086259,
+   "decode_tok_per_s": 6.902791930211847,
+   "reproduces_saved_prediction": false,
+   "output_head": "the Magic Essence. This is mentioned in paragraph 18 of the document, which states that the country has a legendary item"
+  },
+  {
+   "total_s": 69.3135562138632,
+   "prefill_s": 24.060979498550296,
+   "peak_allocated_bytes": 23555224064,
+   "peak_reserved_bytes": 30454841344,
+   "prefill_tok_per_s": 1468.6018913789042,
+   "decode_tok_per_s": 0.6850438638007986,
+   "reproduces_saved_prediction": false,
+   "output_head": "the Magic Essence. This is mentioned in paragraph 18 of the document, which states that the country has a legendary item"
+  }
+ ]
+}

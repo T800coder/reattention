@@ -1,0 +1,44 @@
+{
+ "cache": "16bit",
+ "prompt_file": "/home/rethinkingai-self/24b0400/opencompass/outputs/niah_phase2_64k/20260727_144505/predictions/llama2_7b-reattn-niah-phase2-64k/Length64000Depth50_origin_en_128k.json",
+ "index": "0",
+ "prompt_sha256": "c16a04089bbe109a3902093004c5a421ece6323b9d52220eb29b50d387fed601",
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "torch": "2.4.1+cu121",
+ "cache_file_sha256": "4b5194ba12db8c01e33b731e5f6e0945bad3462f0b0b452bb6e40f070c145b9a",
+ "model_dtype": "torch.float16",
+ "input_tokens": 71715,
+ "weights_allocated_bytes": 13476847616,
+ "runs": [
+  {
+   "total_s": 335.1804266385734,
+   "prefill_s": 191.2575914664194,
+   "peak_allocated_bytes": 51710993920,
+   "peak_reserved_bytes": 84385202176,
+   "prefill_tok_per_s": 374.96550829770104,
+   "decode_tok_per_s": 0.21539319985545863,
+   "reproduces_saved_prediction": true,
+   "output_head": "the \"Emerald of the Sea.\" This item is mentioned in the document as a source of great power and wealth, capable of squee"
+  },
+  {
+   "total_s": 194.5773506127298,
+   "prefill_s": 211.51852775085717,
+   "peak_allocated_bytes": 51710993920,
+   "peak_reserved_bytes": 84385202176,
+   "prefill_tok_per_s": 339.0483129897323,
+   "decode_tok_per_s": null,
+   "reproduces_saved_prediction": true,
+   "output_head": "the \"Emerald of the Sea.\" This item is mentioned in the document as a source of great power and wealth, capable of squee"
+  },
+  {
+   "total_s": 218.60965119861066,
+   "prefill_s": 185.89743690565228,
+   "peak_allocated_bytes": 51710993920,
+   "peak_reserved_bytes": 84385202176,
+   "prefill_tok_per_s": 385.7772392870441,
+   "decode_tok_per_s": 0.9476582576274285,
+   "reproduces_saved_prediction": true,
+   "output_head": "the \"Emerald of the Sea.\" This item is mentioned in the document as a source of great power and wealth, capable of squee"
+  }
+ ]
+}

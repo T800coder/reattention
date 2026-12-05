@@ -1,0 +1,19 @@
+{
+ "cache": "int8",
+ "prompt_file": "/home/rethinkingai-self/24b0400/opencompass/outputs/niah_phase2_128k_int8/20260728_133747/predictions/llama2_7b-reattn-niah-phase2-128k-int8/Length128000Depth50_origin_en_128k.json",
+ "index": "0",
+ "prompt_sha256": "07312b90859e295c6eace2497580cab85b799f3f37ad7e897fdedce3c2a46ed3",
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "torch": "2.4.1+cu121",
+ "cache_file_sha256": "8eee4b2c0dc9daa5fd58edc75a865f67794f77ea7eaeb782794472dad26b45b3",
+ "model_dtype": "torch.float16",
+ "input_tokens": 144441,
+ "weights_allocated_bytes": 13476847616,
+ "runs": [
+  {
+   "oom": true,
+   "peak_allocated_bytes": 54381299200,
+   "error": "CUDA out of memory. Tried to allocate 1.10 GiB. GPU 0 has a total capacity of 79.14 GiB of which 360.75 MiB is free. Including non-PyTorch memory, this process has 78.78 GiB memory in use. Of the allocated memory 49.53 GiB is allocated by PyTorch, and 28.75 GiB is reserved by PyTorch but unallocated"
+  }
+ ]
+}

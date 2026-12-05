@@ -1,0 +1,24 @@
+{
+ "cache": "16bit",
+ "prompt_file": "/home/rethinkingai-self/24b0400/opencompass/outputs/niah_phase2_64k/20260727_144505/predictions/llama2_7b-reattn-niah-phase2-64k/Length64000Depth50_origin_en_128k.json",
+ "index": "0",
+ "prompt_sha256": "c16a04089bbe109a3902093004c5a421ece6323b9d52220eb29b50d387fed601",
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "torch": "2.4.1+cu121",
+ "cache_file_sha256": "13acda59450fd8a0ed7caa4bacc076ac25caaf8506ad77cd07095f63db1e3385",
+ "model_dtype": "torch.float16",
+ "input_tokens": 71715,
+ "weights_allocated_bytes": 13476847616,
+ "runs": [
+  {
+   "total_s": 208.97456457279623,
+   "prefill_s": 150.65158808976412,
+   "peak_allocated_bytes": 51710993920,
+   "peak_reserved_bytes": 84385202176,
+   "prefill_tok_per_s": 476.0321541202035,
+   "decode_tok_per_s": 0.531522941203435,
+   "reproduces_saved_prediction": true,
+   "output_head": "the \"Emerald of the Sea.\" This item is mentioned in the document as a source of great power and wealth, capable of squee"
+  }
+ ]
+}

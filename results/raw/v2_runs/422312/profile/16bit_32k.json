@@ -1,0 +1,44 @@
+{
+ "cache": "16bit",
+ "prompt_file": "/home/rethinkingai-self/24b0400/opencompass/outputs/niah_phase2_32k/20260727_144505/predictions/llama2_7b-reattn-niah-phase2-32k/Length32000Depth50_origin_en_128k.json",
+ "index": "0",
+ "prompt_sha256": "2337e4fc6fcafab0ca2db08848299f77041a982b814ed2bb6ad2472bfd3c90da",
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "torch": "2.4.1+cu121",
+ "cache_file_sha256": "4b5194ba12db8c01e33b731e5f6e0945bad3462f0b0b452bb6e40f070c145b9a",
+ "model_dtype": "torch.float16",
+ "input_tokens": 35336,
+ "weights_allocated_bytes": 13476847616,
+ "runs": [
+  {
+   "total_s": 134.1461053751409,
+   "prefill_s": 44.65117581933737,
+   "peak_allocated_bytes": 32352071680,
+   "peak_reserved_bytes": 50761564160,
+   "prefill_tok_per_s": 791.3789357523888,
+   "decode_tok_per_s": 0.34638833902506516,
+   "reproduces_saved_prediction": true,
+   "output_head": "the Magic Essence. This is mentioned in paragraph 18 of the document, which states that the country has a tradition of d"
+  },
+  {
+   "total_s": 39.84335155040026,
+   "prefill_s": 35.84685820899904,
+   "peak_allocated_bytes": 32352071680,
+   "peak_reserved_bytes": 50761564160,
+   "prefill_tok_per_s": 985.748870765171,
+   "decode_tok_per_s": 7.756800112453339,
+   "reproduces_saved_prediction": true,
+   "output_head": "the Magic Essence. This is mentioned in paragraph 18 of the document, which states that the country has a tradition of d"
+  },
+  {
+   "total_s": 40.03603642527014,
+   "prefill_s": 36.039284935221076,
+   "peak_allocated_bytes": 32352071680,
+   "peak_reserved_bytes": 50761564160,
+   "prefill_tok_per_s": 980.4856024062299,
+   "decode_tok_per_s": 7.756299103705206,
+   "reproduces_saved_prediction": true,
+   "output_head": "the Magic Essence. This is mentioned in paragraph 18 of the document, which states that the country has a tradition of d"
+  }
+ ]
+}
