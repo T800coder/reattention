@@ -28,7 +28,7 @@ mkdir -p ~/reattention-project/reattention-v2/state
 scp prajna:~/v2_state_*.txt ~/reattention-project/reattention-v2/state/
 ```
 
-Tell Claude it is there. Claude checks before anything changes:
+Check before anything changes:
 - live cache file is the INT8 version, and the pre-INT8 backup exists
 - Triton kernel at 128/128/3; no debug prints left in the cache file
 - model dtype the wrapper really loads (float16 or bfloat16)
@@ -166,4 +166,4 @@ bash ~/reattention-v2/jobs/submit.sh p4_l3_m0_niah64k_5depth
 scp -r prajna:~/v2_runs ~/reattention-project/reattention-v2/results/raw/
 ```
 
-Tell Claude. It adds the result to COMPREHENSIVE_FINDINGS.md with its job ID before the next job.
+Add the result to the findings log with its job ID before the next job.
