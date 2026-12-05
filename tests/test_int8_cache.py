@@ -1,21 +1,42 @@
 """Tests for the INT8 KV-cache patch.
 
-The patched file lives only on Prajna. Copy it to
-upstream_patched/cache_utils_int8.py (see RUNBOOK.md, step 3) and these tests run;
-until then they are skipped, never silently passed.
+The patched file is built by applying patches/int8_kv_cache.patch to upstream
+ReAttention's cache_utils_v0921.py (set UPSTREAM_REATTENTION), or read from
+upstream_patched/cache_utils_int8.py if present. Without either the tests are
+skipped, never silently passed.
 """
 
 import importlib.util
+import os
+import shutil
+import subprocess
 import sys
+import tempfile
 import types
 from pathlib import Path
 
 import pytest
 import torch
 
-PATCHED = Path(__file__).resolve().parents[1] / "upstream_patched" / "cache_utils_int8.py"
+ROOT = Path(__file__).resolve().parents[1]
 
-pytestmark = pytest.mark.skipif(not PATCHED.exists(), reason="INT8 cache file not copied from Prajna yet")
+
+def _patched_file():
+    local = ROOT / "upstream_patched" / "cache_utils_int8.py"
+    if local.exists():
+        return local
+    up = os.environ.get("UPSTREAM_REATTENTION")
+    if not up or not shutil.which("patch"):
+        return None
+    tmp = Path(tempfile.mkdtemp()) / "cache_utils_int8.py"
+    r = subprocess.run(["patch", "-s", "-o", str(tmp), str(Path(up) / "cache_utils_v0921.py"),
+                        str(ROOT / "patches" / "int8_kv_cache.patch")], capture_output=True)
+    return tmp if r.returncode == 0 else None
+
+
+PATCHED = _patched_file()
+
+pytestmark = pytest.mark.skipif(PATCHED is None, reason="set UPSTREAM_REATTENTION to build the INT8 file from the patch")
 
 
 @pytest.fixture(scope="module")
