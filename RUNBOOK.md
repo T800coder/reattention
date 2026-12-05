@@ -167,3 +167,23 @@ scp -r prajna:~/v2_runs ~/reattention-project/reattention-v2/results/raw/
 ```
 
 Add the result to the findings log with its job ID before the next job.
+
+## Phase 5: confirm the fixes that passed (F3 first, then F1)
+
+Criteria fixed on 5 Dec 2026, before any Phase 5 run: `scripts/phase5_verdict.py`.
+
+```
+sbatch ~/reattention-v2/jobs/p5_profile.sh                 # alone; INT8 128K/200K memory, decode speed, 128K reproduction check
+sbatch ~/reattention-v2/jobs/p5_gate_int8.sh pre           # alone, BEFORE patching the INT8 package
+bash ~/reattention-v2/scripts/apply_phase5_int8_patches.sh  # F1 and F3 into the INT8 package, off by default
+sbatch ~/reattention-v2/jobs/p5_gate_int8.sh post          # alone
+python ~/reattention-v2/scripts/compare_gate.py ~/v2_runs/gate_int8_pre.json ~/v2_runs/gate_int8_post.json   # must print PASS
+bash ~/reattention-v2/scripts/install_configs.sh 5
+bash ~/reattention-v2/jobs/submit.sh p5_f3_niah64k_5depth 3
+bash ~/reattention-v2/jobs/submit.sh p5_f3_int8_niah128k 3
+bash ~/reattention-v2/jobs/submit.sh p5_f3_lb_old4 3
+bash ~/reattention-v2/jobs/submit.sh p5_f3_lb_new4 3
+# then the same four for f1; p5_m0_int8_niah128k only if the 128K reproduction check failed
+```
+
+Pair each run with its baseline using `score_with_ci.py --compare`, then run `phase5_verdict.py` per fix.

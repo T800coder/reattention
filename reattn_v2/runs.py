@@ -98,6 +98,40 @@ RUNS += [
         note="Same 64K 5-depth grid as July job 271582, on LLaMA-3-8B-Instruct."),
 ]
 
+# Phase 5: confirm the two fixes that passed the Phase 3 screen (F1, F3). Criteria fixed on
+# 5 Dec 2026, before any Phase 5 run: see scripts/phase5_verdict.py.
+#   64K, all 5 depths, 10 trials, 16-bit: paired with July job 271582 (same seeded trials).
+#   128K, all 5 depths, 10 trials, INT8 package (16-bit runs out of memory at 128K): paired with
+#     July job 272261, or with p5_m0_int8_niah128k if the INT8 reproduction check fails.
+#   LongBench 8 tasks, 16-bit: paired with July job 270989 (first 4) and job 422491 (last 4).
+NIAH128_INT8_BASE = "eval_reattn_niah_phase2_128k_int8.py"
+F1 = {"span_order": "relevance"}
+F3 = {"rope_mix": [10000.0, 13000.0]}
+
+
+def _niah5(name, abbr, re_attn, note):
+    return Run(name=name, base=NIAH64_BASE, abbr=abbr, imports=[], datasets_expr=None, phase="5",
+               re_attn=re_attn, note=note)
+
+
+def _niah128(name, abbr, re_attn, note):
+    return Run(name=name, base=NIAH128_INT8_BASE, abbr=abbr, imports=[], datasets_expr=None, phase="5",
+               model_class="ReAttentionCausalLMInt8", re_attn=re_attn, note=note)
+
+
+RUNS += [
+    _niah5("p5_f3_niah64k_5depth", "llama2_7b-v2-f3-niah64k-5depth", F3, "F3 on the July 64K grid; pair with 271582."),
+    _niah5("p5_f1_niah64k_5depth", "llama2_7b-v2-f1-niah64k-5depth", F1, "F1 on the July 64K grid; pair with 271582."),
+    _niah128("p5_f3_int8_niah128k", "llama2_7b-v2-f3-int8-niah128k", F3, "F3 on the July 128K INT8 grid; pair with 272261."),
+    _niah128("p5_f1_int8_niah128k", "llama2_7b-v2-f1-int8-niah128k", F1, "F1 on the July 128K INT8 grid; pair with 272261."),
+    _niah128("p5_m0_int8_niah128k", "llama2_7b-v2-m0-int8-niah128k", {},
+             "Fresh 128K INT8 baseline. Run ONLY if the INT8 128K reproduction check fails."),
+    _lb_run("p5_f3_lb_old4", M0_BASE, "llama2_7b-v2-f3-reattn", OLD4, "5", re_attn=F3),
+    _lb_run("p5_f3_lb_new4", M0_BASE, "llama2_7b-v2-f3-reattn", NEW4, "5", re_attn=F3),
+    _lb_run("p5_f1_lb_old4", M0_BASE, "llama2_7b-v2-f1-reattn", OLD4, "5", re_attn=F1),
+    _lb_run("p5_f1_lb_new4", M0_BASE, "llama2_7b-v2-f1-reattn", NEW4, "5", re_attn=F1),
+]
+
 BY_NAME = {r.name: r for r in RUNS}
 assert len(BY_NAME) == len(RUNS), "duplicate run names"
 
@@ -121,5 +155,16 @@ TIME_LIMIT_H = {
     "p4_l3_b0_trunc7500_all8": 20,
     "p4_l3_b1_ntk4_all8": 20,
     "p4_l3_m0_niah64k_5depth": 20,
+    # Phase 5: July 64K grid ~1.5 h (271837), 128K INT8 grid 5:55:01 (272261),
+    # LongBench old4 5:41:04 (270989), new4 7:45:35 (422491)
+    "p5_f3_niah64k_5depth": 4,
+    "p5_f1_niah64k_5depth": 4,
+    "p5_f3_int8_niah128k": 12,
+    "p5_f1_int8_niah128k": 12,
+    "p5_m0_int8_niah128k": 12,
+    "p5_f3_lb_old4": 10,
+    "p5_f3_lb_new4": 12,
+    "p5_f1_lb_old4": 10,
+    "p5_f1_lb_new4": 12,
 }
 assert set(TIME_LIMIT_H) == set(BY_NAME), "every run needs a time limit"

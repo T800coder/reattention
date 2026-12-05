@@ -11,18 +11,32 @@ Measured per repeat:
   B. generate 1 new token: wall time, taken as prefill time
   decode tokens/s = 31 / (A - B); prefill tokens/s = input tokens / B
 
+  Phase 5 additions: decode speed from per-step timestamps (a hook on lm_head records the
+  time of every forward pass; decode tok/s = (n-1) / (time of last step - time of the step
+  that produced the first new token)), so prefill variance no longer leaks into decode speed.
+  Also the full output text, so two runs can be compared exactly.
+
 Output: one JSON file. An out-of-memory error is recorded as such, never retried.
+
+The INT8 cache module sets PYTORCH_CUDA_ALLOC_CONF=max_split_size_mb:24 when imported, but
+PyTorch reads it only when CUDA starts. Job 422312 started CUDA first, so the setting never
+applied and INT8 128K/200K ran out of memory. It is now set before torch is imported.
 """
 
 from __future__ import annotations
 
-import argparse
-import hashlib
-import json
 import os
-import time
+import sys
 
-import torch
+if "int8" in sys.argv:  # must happen before torch starts CUDA (see docstring)
+    os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "max_split_size_mb:24")
+
+import argparse  # noqa: E402
+import hashlib  # noqa: E402
+import json  # noqa: E402
+import time  # noqa: E402
+
+import torch  # noqa: E402
 
 MODEL = "/home/rethinkingai-self/24b0400/models/Llama-2-7b-chat-hf"
 
@@ -64,14 +78,42 @@ def sha256(path):
     return hashlib.sha256(open(path, "rb").read()).hexdigest()
 
 
+def _lm_head(lm):
+    m = getattr(lm.model, "lm_head", None)
+    if m is None:
+        for name, mod in lm.model.named_modules():
+            if name.endswith("lm_head"):
+                return mod
+    return m
+
+
 def timed(lm, prompt, n_new):
     lm.generation_config.min_new_tokens = n_new  # suppress EOS so exactly n_new tokens come out
+    stamps = []
+    head = _lm_head(lm)
+
+    def hook(_m, _i, _o):
+        torch.cuda.synchronize()
+        stamps.append(time.perf_counter())
+
+    h = head.register_forward_hook(hook) if head is not None else None
     torch.cuda.synchronize()
     torch.cuda.reset_peak_memory_stats()
     t0 = time.perf_counter()
-    text = lm.generate([prompt], max_out_len=n_new)[0]
-    torch.cuda.synchronize()
-    return (time.perf_counter() - t0, torch.cuda.max_memory_allocated(), torch.cuda.max_memory_reserved(), text)
+    try:
+        text = lm.generate([prompt], max_out_len=n_new)[0]
+        torch.cuda.synchronize()
+    finally:
+        if h is not None:
+            h.remove()
+    total = time.perf_counter() - t0
+    step = None
+    if n_new > 1 and len(stamps) >= n_new:
+        # last n_new stamps: the step that produced the first new token, then n_new-1 decode steps
+        span = stamps[-1] - stamps[-n_new]
+        step = dict(first_token_s=stamps[-n_new] - t0, decode_tok_per_s_steps=(n_new - 1) / span if span > 0 else None,
+                    lm_head_calls=len(stamps))
+    return (total, torch.cuda.max_memory_allocated(), torch.cuda.max_memory_reserved(), text, step)
 
 
 def main():
@@ -80,6 +122,7 @@ def main():
     ap.add_argument("--prompt-file", required=True, help="July NIAH predictions JSON")
     ap.add_argument("--index", default="0")
     ap.add_argument("--repeats", type=int, default=1)
+    ap.add_argument("--new-tokens", type=int, default=32)
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
@@ -87,7 +130,8 @@ def main():
     prompt, saved_pred = row["origin_prompt"], row["prediction"]
     rec = dict(cache=args.cache, prompt_file=args.prompt_file, index=args.index,
                prompt_sha256=hashlib.sha256(prompt.encode()).hexdigest(),
-               gpu=torch.cuda.get_device_name(0), torch=torch.__version__)
+               gpu=torch.cuda.get_device_name(0), torch=torch.__version__,
+               alloc_conf=os.environ.get("PYTORCH_CUDA_ALLOC_CONF"))
 
     lm, cache_file = build(args.cache)
     rec["cache_file_sha256"] = sha256(cache_file)
@@ -99,11 +143,13 @@ def main():
     for r in range(args.repeats):
         run = {}
         try:
-            tA, peakA, resA, text = timed(lm, prompt, 32)
-            tB, _, _, _ = timed(lm, prompt, 1)
-            run.update(total_s=tA, prefill_s=tB, peak_allocated_bytes=peakA, peak_reserved_bytes=resA,
+            n = args.new_tokens
+            tA, peakA, resA, text, step = timed(lm, prompt, n)
+            tB, _, _, _, _ = timed(lm, prompt, 1)
+            run.update(new_tokens=n, total_s=tA, prefill_s=tB, peak_allocated_bytes=peakA, peak_reserved_bytes=resA,
                        prefill_tok_per_s=rec["input_tokens"] / tB,
-                       decode_tok_per_s=31 / (tA - tB) if tA > tB else None,
+                       decode_tok_per_s=(n - 1) / (tA - tB) if tA > tB else None,
+                       step_timing=step, output_text=text,
                        reproduces_saved_prediction=text.startswith(saved_pred.strip()) or saved_pred.strip().startswith(text.strip()),
                        output_head=text[:120])
         except torch.cuda.OutOfMemoryError as e:

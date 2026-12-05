@@ -20,7 +20,7 @@ class Run:
     base: str                    # July config file name in ~/opencompass/eval/
     abbr: str
     imports: list[str]           # full "from ... import X" lines, added inside read_base()
-    datasets_expr: str           # Python expression assigned to `datasets`
+    datasets_expr: str | None    # Python expression assigned to `datasets`; None keeps the base's datasets
     model: dict = field(default_factory=dict)    # models[0][key] = value (repr'd)
     re_attn: dict = field(default_factory=dict)  # models[0]['re_attn_config'][key] = value
     model_class: str | None = None               # e.g. "ReAttentionCausalLMInt8"
@@ -62,7 +62,8 @@ def derive(base_text: str, run: Run) -> str:
     if run.model_class:
         lines.append(f"from opencompass.models import {run.model_class}")
         lines.append(f"models[0]['type'] = {run.model_class}")
-    lines.append(f"datasets = {run.datasets_expr}")
+    if run.datasets_expr is not None:
+        lines.append(f"datasets = {run.datasets_expr}")
     for key, path_val in run.dataset_overrides.items():
         parts = key.split(".")
         target = "".join(f"[{p!r}]" for p in parts)

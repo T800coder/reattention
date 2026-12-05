@@ -7,6 +7,10 @@ F3 (re_attention_llama.py): re_attn_config key rope_mix = [theta_min, theta_max]
 
   python patch_fixes.py ~/opencompass/opencompass/models/re_attention --check   # report only
   python patch_fixes.py ~/opencompass/opencompass/models/re_attention           # apply both
+  python patch_fixes.py ~/opencompass/opencompass/models/re_attention_int8 --int8   # Phase 5: INT8 package
+
+The INT8 cache file keeps the F1 anchors unchanged (checked against the pinned July INT8 file),
+so the same edits apply; --int8 is required so the INT8 package is never patched by accident.
 
 Refuses unless every anchor is found the expected number of times, refuses the INT8
 package, refuses a second application, and writes .bak_before_v2_fixes backups.
@@ -90,9 +94,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("package_dir")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--int8", action="store_true", help="the target is the INT8 package (Phase 5)")
     a = ap.parse_args()
-    if "_quantize_kv" in open(os.path.join(a.package_dir, "cache_utils_v0921.py")).read():
-        raise SystemExit("STOP: this is the INT8 package; F1 and F3 go in the 16-bit package only")
+    is_int8 = "_quantize_kv" in open(os.path.join(a.package_dir, "cache_utils_v0921.py")).read()
+    if is_int8 and not a.int8:
+        raise SystemExit("STOP: this is the INT8 package; pass --int8 to patch it (Phase 5 only)")
+    if a.int8 and not is_int8:
+        raise SystemExit("STOP: --int8 given but this is not the INT8 package")
     new = {f: patch_text(open(os.path.join(a.package_dir, f)).read(), f) for f in FILES}
     if a.check:
         print("all anchors found; both patches would apply cleanly")

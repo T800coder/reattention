@@ -119,3 +119,47 @@ def test_patch_refuses_twice(fname):
 def test_patched_llama_file_compiles():
     import patch_fixes as P
     compile(P.patch_text((Path(ROOT) / "re_attention_llama.py").read_text(), "re_attention_llama.py"), "x", "exec")
+
+
+# ---- Phase 5: the same patch on the INT8 package -------------------------------------
+
+@pytest.fixture(scope="module")
+def mods_int8(tmp_path_factory):
+    import subprocess
+    import patch_fixes as P
+    up = tmp_path_factory.mktemp("up8")
+    r = subprocess.run(["patch", "-s", "-o", str(up / "cache_utils_v0921.py"), str(Path(ROOT) / "cache_utils_v0921.py"),
+                        str(REPO / "patches" / "int8_kv_cache.patch")], capture_output=True)
+    assert r.returncode == 0, r.stderr
+    pat = tmp_path_factory.mktemp("pat8")
+    shutil.copy(up / "cache_utils_v0921.py", pat)
+    shutil.copy(Path(ROOT) / "re_attention_llama.py", pat)
+    sys.argv = ["x", str(pat)]
+    with pytest.raises(SystemExit):
+        P.main()  # INT8 package without --int8 is refused
+    sys.argv = ["x", str(pat), "--int8"]
+    P.main()
+    assert "_quantize_kv" in (pat / "cache_utils_v0921.py").read_text()
+    return _load(up, "re_up8"), _load(pat, "re_pat8")
+
+
+def test_int8_flag_refused_on_16bit_package(tmp_path):
+    import patch_fixes as P
+    for f in ("cache_utils_v0921.py", "re_attention_llama.py"):
+        shutil.copy(Path(ROOT) / f, tmp_path)
+    sys.argv = ["x", str(tmp_path), "--int8"]
+    with pytest.raises(SystemExit):
+        P.main()
+
+
+@pytest.mark.parametrize("seed", [0, 1, 2])
+def test_int8_default_identical_and_relevance_same_tokens(mods_int8, seed):
+    up, pat = mods_int8
+    a = _decode_run(up, {}, seed)
+    b = _decode_run(pat, {}, seed)
+    for x, y in zip(a, b):
+        assert (x is None and y is None) or torch.equal(x, y)
+    _, _, pa, _ = a
+    _, _, pb, _ = _decode_run(pat, {"span_order": "relevance"}, seed)
+    assert not torch.equal(pa, pb)
+    assert torch.equal(torch.sort(pa).values, torch.sort(pb).values)
