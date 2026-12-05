@@ -113,7 +113,7 @@ One saved July prompt per length, 32 new tokens, fresh process per run. Weights:
 \* The profiler initialised CUDA before the INT8 module set `PYTORCH_CUDA_ALLOC_CONF=max_split_size_mb:24`,
 so the allocator setting never took effect and both INT8 long runs ran out of memory with about 28.7 GiB
 reserved but unused. The same INT8 code ran 128K and 200K to completion inside OpenCompass in July
-(jobs 272261, 272492), where the setting does apply. The fixed re-profile is `jobs/p1_profile_int8_128k200k.sh`; not run.
+(jobs 272261, 272492), where the setting does apply. The fixed re-profile is `jobs/p5_profile.sh` (Phase 5); not run yet.
 
 Decode speed: not reliably measured. The three repeats varied by more than 10x (for example 0.35 to 7.76 tok/s at
 32K, 16-bit), so no decode figure is reported.
