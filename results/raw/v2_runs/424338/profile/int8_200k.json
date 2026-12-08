@@ -1,0 +1,32 @@
+{
+ "cache": "int8",
+ "prompt_file": "/home/rethinkingai-self/24b0400/opencompass/outputs/niah_phase2_200k_int8/20260728_201659/predictions/llama2_7b-reattn-niah-phase2-200k-int8/Length200000Depth50_origin_en_128k.json",
+ "index": "0",
+ "prompt_sha256": "cca0add8856d1687ae630b1ea6f32e46a6608d3d11d3183621fdbfe102450274",
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "torch": "2.4.1+cu121",
+ "alloc_conf": "max_split_size_mb:24",
+ "cache_file_sha256": "8eee4b2c0dc9daa5fd58edc75a865f67794f77ea7eaeb782794472dad26b45b3",
+ "model_dtype": "torch.float16",
+ "input_tokens": 227374,
+ "weights_allocated_bytes": 13476847616,
+ "runs": [
+  {
+   "new_tokens": 32,
+   "total_s": 1125.8069394957274,
+   "prefill_s": 984.9021105132997,
+   "peak_allocated_bytes": 77955406336,
+   "peak_reserved_bytes": 84425048064,
+   "prefill_tok_per_s": 230.85949108333202,
+   "decode_tok_per_s": 0.22000665430612049,
+   "step_timing": {
+    "first_token_s": 1104.102853580378,
+    "decode_tok_per_s_steps": 1.4420462946985613,
+    "lm_head_calls": 914
+   },
+   "output_text": "the Sword of Light. This sword is said to have the power to vanquish any darkness and bring light to the world. It is a powerful weapon",
+   "reproduces_saved_prediction": true,
+   "output_head": "the Sword of Light. This sword is said to have the power to vanquish any darkness and bring light to the world. It is a "
+  }
+ ]
+}

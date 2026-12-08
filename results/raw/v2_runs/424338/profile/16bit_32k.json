@@ -1,0 +1,66 @@
+{
+ "cache": "16bit",
+ "prompt_file": "/home/rethinkingai-self/24b0400/opencompass/outputs/niah_phase2_32k/20260727_144505/predictions/llama2_7b-reattn-niah-phase2-32k/Length32000Depth50_origin_en_128k.json",
+ "index": "0",
+ "prompt_sha256": "2337e4fc6fcafab0ca2db08848299f77041a982b814ed2bb6ad2472bfd3c90da",
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "torch": "2.4.1+cu121",
+ "alloc_conf": null,
+ "cache_file_sha256": "13acda59450fd8a0ed7caa4bacc076ac25caaf8506ad77cd07095f63db1e3385",
+ "model_dtype": "torch.float16",
+ "input_tokens": 35336,
+ "weights_allocated_bytes": 13476847616,
+ "runs": [
+  {
+   "new_tokens": 64,
+   "total_s": 58.08749956358224,
+   "prefill_s": 35.596582415513694,
+   "peak_allocated_bytes": 32369112576,
+   "peak_reserved_bytes": 50761564160,
+   "prefill_tok_per_s": 992.6795664687145,
+   "decode_tok_per_s": 2.8011307669331864,
+   "step_timing": {
+    "first_token_s": 50.27622637152672,
+    "decode_tok_per_s_steps": 8.122278102168039,
+    "lm_head_calls": 195
+   },
+   "output_text": "the Magic Essence. This is mentioned in paragraph 18 of the document, which states that the country has a tradition of developing family and women policies, including awareness-raising projects on the prevention of violence and trafficking, creating state shelters and hotlines for victims,",
+   "reproduces_saved_prediction": true,
+   "output_head": "the Magic Essence. This is mentioned in paragraph 18 of the document, which states that the country has a tradition of d"
+  },
+  {
+   "new_tokens": 64,
+   "total_s": 43.52480826433748,
+   "prefill_s": 35.787755033932626,
+   "peak_allocated_bytes": 32369112576,
+   "peak_reserved_bytes": 50761564160,
+   "prefill_tok_per_s": 987.3768266966092,
+   "decode_tok_per_s": 8.142634944325364,
+   "step_timing": {
+    "first_token_s": 35.685074218548834,
+    "decode_tok_per_s_steps": 8.132124123933288,
+    "lm_head_calls": 195
+   },
+   "output_text": "the Magic Essence. This is mentioned in paragraph 18 of the document, which states that the country has a tradition of developing family and women policies, including awareness-raising projects on the prevention of violence and trafficking, creating state shelters and hotlines for victims,",
+   "reproduces_saved_prediction": true,
+   "output_head": "the Magic Essence. This is mentioned in paragraph 18 of the document, which states that the country has a tradition of d"
+  },
+  {
+   "new_tokens": 64,
+   "total_s": 43.44802921451628,
+   "prefill_s": 35.607927940785885,
+   "peak_allocated_bytes": 32369112576,
+   "peak_reserved_bytes": 50761564160,
+   "prefill_tok_per_s": 992.3632753571596,
+   "decode_tok_per_s": 8.035610485172212,
+   "step_timing": {
+    "first_token_s": 35.63384956121445,
+    "decode_tok_per_s_steps": 8.128072747841069,
+    "lm_head_calls": 195
+   },
+   "output_text": "the Magic Essence. This is mentioned in paragraph 18 of the document, which states that the country has a tradition of developing family and women policies, including awareness-raising projects on the prevention of violence and trafficking, creating state shelters and hotlines for victims,",
+   "reproduces_saved_prediction": true,
+   "output_head": "the Magic Essence. This is mentioned in paragraph 18 of the document, which states that the country has a tradition of d"
+  }
+ ]
+}

@@ -1,66 +1,90 @@
 {
- "rows": [
-  {
-   "method": "M0 ReAttention, 16-bit cache",
-   "model": "Llama-2-7B-chat",
-   "job": "270989",
-   "ci_json": "raw/v2_runs/ci_270989.json"
-  },
-  {
-   "method": "M0 ReAttention, 16-bit cache",
-   "model": "Llama-2-7B-chat",
-   "job": "422491",
-   "ci_json": "raw/v2_runs/ci_422493_vs_422491.json",
-   "side": "compare"
-  },
-  {
-   "method": "M1 ReAttention, INT8 cache",
-   "model": "Llama-2-7B-chat",
-   "job": "422492",
-   "ci_json": "raw/v2_runs/ci_422492_vs_270989.json"
-  },
-  {
-   "method": "B0 Full attention, cut to 3,500",
-   "model": "Llama-2-7B-chat",
-   "job": "421949",
-   "ci_json": "raw/v2_runs/ci_421949.json"
-  },
-  {
-   "method": "B0 Full attention, cut to 3,500",
-   "model": "Llama-2-7B-chat",
-   "job": "422493",
-   "ci_json": "raw/v2_runs/ci_422493_vs_422491.json"
-  },
-  {
-   "method": "B1 Full attention + Dynamic NTK x8",
-   "model": "Llama-2-7B-chat",
-   "job": "271315",
-   "ci_json": "raw/v2_runs/ci_271315.json"
-  },
-  {
-   "method": "B1 Full attention + Dynamic NTK x8",
-   "model": "Llama-2-7B-chat",
-   "job": "422667",
-   "ci_json": "raw/v2_runs/ci_422667_vs_422491.json"
-  },
-  {
-   "method": "M0 ReAttention, authors' settings",
-   "model": "LLaMA-3-8B-Instruct",
-   "job": "423488",
-   "ci_json": "raw/v2_runs/ci_p4_b0_vs_m0.json",
-   "side": "compare"
-  },
-  {
-   "method": "B0 Full attention, cut to 7,500",
-   "model": "LLaMA-3-8B-Instruct",
-   "job": "423486",
-   "ci_json": "raw/v2_runs/ci_p4_b0_vs_m0.json"
-  },
-  {
-   "method": "B1 Full attention + Dynamic NTK x4",
-   "model": "LLaMA-3-8B-Instruct",
-   "job": "423487",
-   "ci_json": "raw/v2_runs/ci_p4_b1_vs_m0.json"
-  }
- ]
+  "rows": [
+    {
+      "method": "M0 ReAttention, 16-bit cache",
+      "model": "Llama-2-7B-chat",
+      "job": "270989",
+      "ci_json": "raw/v2_runs/ci_270989.json"
+    },
+    {
+      "method": "M0 ReAttention, 16-bit cache",
+      "model": "Llama-2-7B-chat",
+      "job": "422491",
+      "ci_json": "raw/v2_runs/ci_422493_vs_422491.json",
+      "side": "compare"
+    },
+    {
+      "method": "M1 ReAttention, INT8 cache",
+      "model": "Llama-2-7B-chat",
+      "job": "422492",
+      "ci_json": "raw/v2_runs/ci_422492_vs_270989.json"
+    },
+    {
+      "method": "B0 Full attention, cut to 3,500",
+      "model": "Llama-2-7B-chat",
+      "job": "421949",
+      "ci_json": "raw/v2_runs/ci_421949.json"
+    },
+    {
+      "method": "B0 Full attention, cut to 3,500",
+      "model": "Llama-2-7B-chat",
+      "job": "422493",
+      "ci_json": "raw/v2_runs/ci_422493_vs_422491.json"
+    },
+    {
+      "method": "B1 Full attention + Dynamic NTK x8",
+      "model": "Llama-2-7B-chat",
+      "job": "271315",
+      "ci_json": "raw/v2_runs/ci_271315.json"
+    },
+    {
+      "method": "B1 Full attention + Dynamic NTK x8",
+      "model": "Llama-2-7B-chat",
+      "job": "422667",
+      "ci_json": "raw/v2_runs/ci_422667_vs_422491.json"
+    },
+    {
+      "method": "M0 ReAttention, authors' settings",
+      "model": "LLaMA-3-8B-Instruct",
+      "job": "423488",
+      "ci_json": "raw/v2_runs/ci_p4_b0_vs_m0.json",
+      "side": "compare"
+    },
+    {
+      "method": "B0 Full attention, cut to 7,500",
+      "model": "LLaMA-3-8B-Instruct",
+      "job": "423486",
+      "ci_json": "raw/v2_runs/ci_p4_b0_vs_m0.json"
+    },
+    {
+      "method": "B1 Full attention + Dynamic NTK x4",
+      "model": "LLaMA-3-8B-Instruct",
+      "job": "423487",
+      "ci_json": "raw/v2_runs/ci_p4_b1_vs_m0.json"
+    },
+    {
+      "method": "F3 ReAttention + head-wise RoPE bases",
+      "model": "Llama-2-7B-chat",
+      "job": "424443",
+      "ci_json": "raw/v2_runs/ci_424443_vs_270989.json"
+    },
+    {
+      "method": "F3 ReAttention + head-wise RoPE bases",
+      "model": "Llama-2-7B-chat",
+      "job": "425333",
+      "ci_json": "raw/v2_runs/ci_425333_vs_422491.json"
+    },
+    {
+      "method": "F1 ReAttention + relevance span order",
+      "model": "Llama-2-7B-chat",
+      "job": "425507",
+      "ci_json": "raw/v2_runs/ci_425507_vs_270989.json"
+    },
+    {
+      "method": "F1 ReAttention + relevance span order",
+      "model": "Llama-2-7B-chat",
+      "job": "425510",
+      "ci_json": "raw/v2_runs/ci_425510_vs_422491.json"
+    }
+  ]
 }

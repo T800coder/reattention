@@ -130,3 +130,98 @@ were fluent and on-task. The 16-bit runs reproduced them 3/3.
   predictions were coherent English.
 - NeedleBench jobs end with SLURM state FAILED from a known OpenCompass plotting crash after scoring; every
   result here was checked to have its prediction and result files.
+
+## 5. Phase 5 results
+
+Phase 5 uses Llama-2-7B-chat. Each score is from the saved job and paired baseline listed below; CIs are 95% bootstrap intervals.
+
+### Profile (job 424338)
+
+| Run | Input tokens | Peak allocated | Prefill tok/s median (range) | Decode tok/s median (range) | Saved prediction match | Allocator setting |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| 16bit_32k | 35,336 | 30.15 GiB | 992.36 (987.38 to 992.68, n=3) | 8.13 (8.12 to 8.13, n=3) | 3/3 | None |
+| 16bit_64k | 71,715 | 48.17 GiB | 480.71 (479.06 to 484.04, n=3) | 5.24 (5.23 to 5.24, n=3) | 3/3 | None |
+| int8_128k | 144,441 | 50.76 GiB | 502.28 (502.28 to 502.28, n=1) | 1.92 (1.92 to 1.92, n=1) | 1/1 | max_split_size_mb:24 |
+| int8_200k | 227,374 | 72.60 GiB | 230.86 (230.86 to 230.86, n=1) | 1.44 (1.44 to 1.44, n=1) | 1/1 | max_split_size_mb:24 |
+| int8_32k | 35,336 | 22.06 GiB | 1228.73 (1214.91 to 1241.33, n=3) | 5.93 (5.93 to 5.94, n=3) | 0/3 | max_split_size_mb:24 |
+| int8_64k | 71,715 | 31.64 GiB | 865.88 (863.31 to 870.83, n=3) | 3.75 (3.75 to 3.75, n=3) | 0/3 | max_split_size_mb:24 |
+
+BASE128: July job 272261, `outputs/niah_phase2_128k_int8/20260728_133747`; 50.76 GiB peak, no out-of-memory, saved prediction reproduced 1/1.
+
+### INT8 gate (jobs 424404 and 424439)
+
+Pre and post gate jobs both completed. **OC_P5_PATCH:** `e8c81416e9e794771c82a10e556ce8ba78a1f464`. Comparison: **PASS identical output (145 chars); cache files 8eee4b2c -> 44d80310**.
+
+### F3 ReAttention + head-wise RoPE bases
+
+64K NIAH, job 424441 vs July baseline 271582:
+
+| Depth | Mean [95% CI] | Paired change [95% CI] |
+| --- | --- | --- |
+| 0% | 100.00 [100.00, 100.00] | +0.00 [+0.00, +0.00] |
+| 25% | 51.88 [22.93, 80.83] | +38.43 [+9.76, +67.15] |
+| 50% | 71.21 [42.41, 100.00] | +19.09 [-19.25, +57.35] |
+| 75% | 90.43 [71.28, 100.00] | -0.05 [-0.15, +0.00] |
+| 100% | 100.00 [100.00, 100.00] | +0.00 [+0.00, +0.00] |
+
+128K INT8 NIAH, job 424442 vs July baseline 272261:
+
+| Depth | Mean [95% CI] | Paired change [95% CI] |
+| --- | --- | --- |
+| 0% | 100.00 [100.00, 100.00] | +9.68 [+0.00, +29.05] |
+| 25% | 33.08 [4.56, 61.77] | +9.99 [+0.12, +29.35] |
+| 50% | 71.23 [42.43, 100.00] | +38.51 [+9.55, +67.53] |
+| 75% | 71.23 [42.46, 100.00] | -9.52 [-38.33, +19.35] |
+| 100% | 100.00 [100.00, 100.00] | +0.00 [+0.00, +0.00] |
+
+LongBench, job 424443 vs July baseline 270989 and resumed job 425333 vs baseline 422491:
+
+| Dataset | Job | Mean [95% CI] | Paired change [95% CI] |
+| --- | ---: | --- | --- |
+| HotpotQA | 424443 | 31.10 [25.67, 36.81] | -1.14 [-4.65, +2.30] |
+| 2WikiMQA | 424443 | 27.03 [21.42, 32.71] | -0.79 [-4.82, +3.20] |
+| NarrativeQA | 424443 | 18.44 [14.38, 22.67] | -1.63 [-3.65, +0.39] |
+| Passage retrieval | 424443 | 6.50 [3.50, 10.00] | +0.50 [-3.00, +4.00] |
+| MultiFieldQA | 425333 | 28.53 [23.57, 33.79] | +2.12 [-0.12, +4.76] |
+| Qasper | 425333 | 34.48 [29.91, 39.28] | +2.20 [-0.15, +4.63] |
+| TREC | 425333 | 64.00 [57.50, 70.50] | -1.50 [-4.00, +1.00] |
+| GovReport | 425333 | 26.22 [25.38, 27.09] | +1.03 [+0.41, +1.66] |
+
+**F3 verdict: CONFIRMED.** All five checked depths passed for both NIAH lengths, and `longbench_no_harm` was true.
+
+### F1 ReAttention + relevance span order
+
+64K NIAH, job 425334 vs July baseline 271582:
+
+| Depth | Mean [95% CI] | Paired change [95% CI] |
+| --- | --- | --- |
+| 0% | 23.16 [3.85, 51.94] | -76.84 [-96.15, -48.06] |
+| 25% | 71.16 [42.31, 90.41] | +57.71 [+28.81, +86.57] |
+| 50% | 71.17 [42.32, 90.41] | +19.05 [-19.30, +57.35] |
+| 75% | 90.34 [71.03, 100.00] | -0.08 [-0.25, +0.00] |
+| 100% | 100.00 [100.00, 100.00] | +0.00 [+0.00, +0.00] |
+
+128K INT8 NIAH, job 425335 vs July baseline 272261:
+
+| Depth | Mean [95% CI] | Paired change [95% CI] |
+| --- | --- | --- |
+| 0% | 22.91 [3.54, 51.74] | -67.40 [-96.07, -38.47] |
+| 25% | 61.71 [32.88, 90.42] | +38.62 [+0.24, +76.98] |
+| 50% | 80.76 [51.90, 100.00] | +48.04 [+18.97, +77.09] |
+| 75% | 61.63 [32.85, 90.41] | -19.11 [-57.52, +19.34] |
+| 100% | 100.00 [100.00, 100.00] | +0.00 [+0.00, +0.00] |
+
+LongBench, job 425507 vs July baseline 270989 and job 425510 vs baseline 422491:
+
+| Dataset | Job | Mean [95% CI] | Paired change [95% CI] |
+| --- | ---: | --- | --- |
+| 2WikiMQA | 425507 | 30.90 [25.19, 36.83] | +3.09 [-1.28, +7.45] |
+| HotpotQA | 425507 | 32.06 [26.23, 37.89] | -0.19 [-3.71, +3.32] |
+| NarrativeQA | 425507 | 21.54 [17.33, 25.91] | +1.47 [-1.08, +4.16] |
+| Passage retrieval | 425507 | 7.00 [3.50, 10.50] | +1.00 [-1.50, +3.50] |
+| GovReport | 425510 | 24.93 [24.15, 25.75] | -0.26 [-0.99, +0.45] |
+| MultiFieldQA | 425510 | 28.09 [23.15, 33.18] | +1.68 [-1.03, +4.24] |
+| Qasper | 425510 | 34.04 [29.44, 38.97] | +1.76 [-0.67, +4.31] |
+| TREC | 425510 | 64.00 [57.50, 70.50] | -1.50 [-4.00, +0.50] |
+
+**F1 verdict: NOT CONFIRMED.** NIAH checks failed at 64K depth 0%, 128K depth 0%, and 128K depth 75%; `longbench_no_harm` was true.

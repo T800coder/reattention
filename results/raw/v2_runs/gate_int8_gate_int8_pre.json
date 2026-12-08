@@ -1,0 +1,32 @@
+{
+ "cache": "int8",
+ "prompt_file": "/home/rethinkingai-self/24b0400/opencompass/outputs/niah_phase2_64k_int8/20260727_224137/predictions/llama2_7b-reattn-niah-phase2-64k-int8/Length64000Depth50_origin_en_128k.json",
+ "index": "0",
+ "prompt_sha256": "c16a04089bbe109a3902093004c5a421ece6323b9d52220eb29b50d387fed601",
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "torch": "2.4.1+cu121",
+ "alloc_conf": "max_split_size_mb:24",
+ "cache_file_sha256": "8eee4b2c0dc9daa5fd58edc75a865f67794f77ea7eaeb782794472dad26b45b3",
+ "model_dtype": "torch.float16",
+ "input_tokens": 71715,
+ "weights_allocated_bytes": 13476847616,
+ "runs": [
+  {
+   "new_tokens": 32,
+   "total_s": 180.526353713125,
+   "prefill_s": 87.92039358522743,
+   "peak_allocated_bytes": 33974372864,
+   "peak_reserved_bytes": 53194260480,
+   "prefill_tok_per_s": 815.6810618742466,
+   "decode_tok_per_s": 0.3347516721082107,
+   "step_timing": {
+    "first_token_s": 170.1375830238685,
+    "decode_tok_per_s_steps": 3.0390221376948765,
+    "lm_head_calls": 306
+   },
+   "output_text": "the Magic Essence. The Magic Essence is a powerful artifact that has the ability to grant wishes. It is hidden deep within the island, guarded by",
+   "reproduces_saved_prediction": true,
+   "output_head": "the Magic Essence. The Magic Essence is a powerful artifact that has the ability to grant wishes. It is hidden deep with"
+  }
+ ]
+}

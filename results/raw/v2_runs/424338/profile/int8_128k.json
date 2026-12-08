@@ -1,0 +1,32 @@
+{
+ "cache": "int8",
+ "prompt_file": "/home/rethinkingai-self/24b0400/opencompass/outputs/niah_phase2_128k_int8/20260728_133747/predictions/llama2_7b-reattn-niah-phase2-128k-int8/Length128000Depth50_origin_en_128k.json",
+ "index": "0",
+ "prompt_sha256": "07312b90859e295c6eace2497580cab85b799f3f37ad7e897fdedce3c2a46ed3",
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "torch": "2.4.1+cu121",
+ "alloc_conf": "max_split_size_mb:24",
+ "cache_file_sha256": "8eee4b2c0dc9daa5fd58edc75a865f67794f77ea7eaeb782794472dad26b45b3",
+ "model_dtype": "torch.float16",
+ "input_tokens": 144441,
+ "weights_allocated_bytes": 13476847616,
+ "runs": [
+  {
+   "new_tokens": 32,
+   "total_s": 438.8462378885597,
+   "prefill_s": 287.5703046377748,
+   "peak_allocated_bytes": 54506538496,
+   "peak_reserved_bytes": 84420853760,
+   "prefill_tok_per_s": 502.28065161991844,
+   "decode_tok_per_s": 0.20492354159605994,
+   "step_timing": {
+    "first_token_s": 422.54360938165337,
+    "decode_tok_per_s_steps": 1.9164314446272517,
+    "lm_head_calls": 590
+   },
+   "output_text": "the Sword of Light. This is stated in the document as follows: \"The Sword of Light is hidden on Emerald Island, and only the worthy",
+   "reproduces_saved_prediction": true,
+   "output_head": "the Sword of Light. This is stated in the document as follows: \"The Sword of Light is hidden on Emerald Island, and only"
+  }
+ ]
+}

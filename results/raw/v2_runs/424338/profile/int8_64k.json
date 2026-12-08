@@ -1,0 +1,66 @@
+{
+ "cache": "int8",
+ "prompt_file": "/home/rethinkingai-self/24b0400/opencompass/outputs/niah_phase2_64k/20260727_144505/predictions/llama2_7b-reattn-niah-phase2-64k/Length64000Depth50_origin_en_128k.json",
+ "index": "0",
+ "prompt_sha256": "c16a04089bbe109a3902093004c5a421ece6323b9d52220eb29b50d387fed601",
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "torch": "2.4.1+cu121",
+ "alloc_conf": "max_split_size_mb:24",
+ "cache_file_sha256": "8eee4b2c0dc9daa5fd58edc75a865f67794f77ea7eaeb782794472dad26b45b3",
+ "model_dtype": "torch.float16",
+ "input_tokens": 71715,
+ "weights_allocated_bytes": 13476847616,
+ "runs": [
+  {
+   "new_tokens": 64,
+   "total_s": 103.20246736332774,
+   "prefill_s": 82.82342570554465,
+   "peak_allocated_bytes": 33974372864,
+   "peak_reserved_bytes": 53204746240,
+   "prefill_tok_per_s": 865.8782148780283,
+   "decode_tok_per_s": 3.0914113164854964,
+   "step_timing": {
+    "first_token_s": 86.33289378229529,
+    "decode_tok_per_s_steps": 3.746889760831318,
+    "lm_head_calls": 338
+   },
+   "output_text": "the Magic Essence. The Magic Essence is a powerful artifact that has the ability to grant wishes. It is hidden deep within the island, guarded by powerful magical creatures and enchantments. To obtain the Magic Essence, one must first solve a series of complex puzzles and riddles,",
+   "reproduces_saved_prediction": false,
+   "output_head": "the Magic Essence. The Magic Essence is a powerful artifact that has the ability to grant wishes. It is hidden deep with"
+  },
+  {
+   "new_tokens": 64,
+   "total_s": 100.318503475748,
+   "prefill_s": 83.06968090869486,
+   "peak_allocated_bytes": 33975299072,
+   "peak_reserved_bytes": 53204746240,
+   "prefill_tok_per_s": 863.3113696298504,
+   "decode_tok_per_s": 3.652423216430777,
+   "step_timing": {
+    "first_token_s": 83.46461785864085,
+    "decode_tok_per_s_steps": 3.747758000130685,
+    "lm_head_calls": 338
+   },
+   "output_text": "the Magic Essence. The Magic Essence is a powerful artifact that has the ability to grant wishes. It is hidden deep within the island, guarded by powerful magical creatures and enchantments. To obtain the Magic Essence, one must first solve a series of complex puzzles and riddles,",
+   "reproduces_saved_prediction": false,
+   "output_head": "the Magic Essence. The Magic Essence is a powerful artifact that has the ability to grant wishes. It is hidden deep with"
+  },
+  {
+   "new_tokens": 64,
+   "total_s": 99.58282732497901,
+   "prefill_s": 82.35224457923323,
+   "peak_allocated_bytes": 33975299072,
+   "peak_reserved_bytes": 53204746240,
+   "prefill_tok_per_s": 870.8323660929623,
+   "decode_tok_per_s": 3.6562895712598382,
+   "step_timing": {
+    "first_token_s": 82.72577088791877,
+    "decode_tok_per_s_steps": 3.7498715010549994,
+    "lm_head_calls": 338
+   },
+   "output_text": "the Magic Essence. The Magic Essence is a powerful artifact that has the ability to grant wishes. It is hidden deep within the island, guarded by powerful magical creatures and enchantments. To obtain the Magic Essence, one must first solve a series of complex puzzles and riddles,",
+   "reproduces_saved_prediction": false,
+   "output_head": "the Magic Essence. The Magic Essence is a powerful artifact that has the ability to grant wishes. It is hidden deep with"
+  }
+ ]
+}

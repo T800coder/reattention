@@ -15,6 +15,10 @@ Every row cites its job ID. QA tasks: QA-F1; passage retrieval and TREC: accurac
 | B0 Full attention, cut to 3,500 | 422493 | not run | not run | not run | not run | 35.60 [29.9, 41.4] | 31.41 [26.9, 36.1] | 64.00 [57.5, 70.5] | 25.88 [25.0, 26.8] |
 | B1 Full attention + Dynamic NTK x8 | 271315 | 11.53 [7.9, 15.5] | 25.64 [19.9, 31.4] | 3.15 [1.7, 4.9] | 3.62 [1.4, 6.4] | not run | not run | not run | not run |
 | B1 Full attention + Dynamic NTK x8 | 422667 | not run | not run | not run | not run | 33.75 [28.4, 39.4] | 37.55 [32.6, 42.6] | 60.00 [53.0, 67.0] | 25.12 [23.4, 26.8] |
+| F3 ReAttention + head-wise RoPE bases | 424443 | 31.10 [25.7, 36.8] | 27.03 [21.4, 32.7] | 18.44 [14.4, 22.7] | 6.50 [3.5, 10.0] | not run | not run | not run | not run |
+| F3 ReAttention + head-wise RoPE bases | 425333 | not run | not run | not run | not run | 28.53 [23.6, 33.8] | 34.48 [29.9, 39.3] | 64.00 [57.5, 70.5] | 26.22 [25.4, 27.1] |
+| F1 ReAttention + relevance span order | 425507 | 32.06 [26.2, 37.9] | 30.90 [25.2, 36.8] | 21.54 [17.3, 25.9] | 7.00 [3.5, 10.5] | not run | not run | not run | not run |
+| F1 ReAttention + relevance span order | 425510 | not run | not run | not run | not run | 28.09 [23.1, 33.2] | 34.04 [29.4, 39.0] | 64.00 [57.5, 70.5] | 24.93 [24.2, 25.8] |
 
 ## LLaMA-3-8B-Instruct
 

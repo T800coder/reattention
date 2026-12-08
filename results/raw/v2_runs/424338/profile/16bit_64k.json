@@ -1,0 +1,66 @@
+{
+ "cache": "16bit",
+ "prompt_file": "/home/rethinkingai-self/24b0400/opencompass/outputs/niah_phase2_64k/20260727_144505/predictions/llama2_7b-reattn-niah-phase2-64k/Length64000Depth50_origin_en_128k.json",
+ "index": "0",
+ "prompt_sha256": "c16a04089bbe109a3902093004c5a421ece6323b9d52220eb29b50d387fed601",
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "torch": "2.4.1+cu121",
+ "alloc_conf": null,
+ "cache_file_sha256": "13acda59450fd8a0ed7caa4bacc076ac25caaf8506ad77cd07095f63db1e3385",
+ "model_dtype": "torch.float16",
+ "input_tokens": 71715,
+ "weights_allocated_bytes": 13476847616,
+ "runs": [
+  {
+   "new_tokens": 64,
+   "total_s": 182.73754057195038,
+   "prefill_s": 148.15858751814812,
+   "peak_allocated_bytes": 51725731328,
+   "peak_reserved_bytes": 84385202176,
+   "prefill_tok_per_s": 484.04214160867014,
+   "decode_tok_per_s": 1.8219175086642079,
+   "step_timing": {
+    "first_token_s": 170.59689355921,
+    "decode_tok_per_s_steps": 5.233735324881542,
+    "lm_head_calls": 338
+   },
+   "output_text": "the \"Emerald of the Sea.\" This item is mentioned in the document as a source of great power and wealth, capable of squeezing lemons without making them smaller. The Emerald of the Sea is a symbol of the power of the multilateral development banks to leverage the private sector",
+   "reproduces_saved_prediction": true,
+   "output_head": "the \"Emerald of the Sea.\" This item is mentioned in the document as a source of great power and wealth, capable of squee"
+  },
+  {
+   "new_tokens": 64,
+   "total_s": 159.30258604791015,
+   "prefill_s": 149.186115401797,
+   "peak_allocated_bytes": 51725731328,
+   "peak_reserved_bytes": 84385202176,
+   "prefill_tok_per_s": 480.7082737348101,
+   "decode_tok_per_s": 6.227468274640345,
+   "step_timing": {
+    "first_token_s": 147.2009490597993,
+    "decode_tok_per_s_steps": 5.236462309263513,
+    "lm_head_calls": 338
+   },
+   "output_text": "the \"Emerald of the Sea.\" This item is mentioned in the document as a source of great power and wealth, capable of squeezing lemons without making them smaller. The Emerald of the Sea is a symbol of the power of the multilateral development banks to leverage the private sector",
+   "reproduces_saved_prediction": true,
+   "output_head": "the \"Emerald of the Sea.\" This item is mentioned in the document as a source of great power and wealth, capable of squee"
+  },
+  {
+   "new_tokens": 64,
+   "total_s": 159.60609017778188,
+   "prefill_s": 149.69949348457158,
+   "peak_allocated_bytes": 51725731328,
+   "peak_reserved_bytes": 84385202176,
+   "prefill_tok_per_s": 479.0597371486173,
+   "decode_tok_per_s": 6.359398888538421,
+   "step_timing": {
+    "first_token_s": 147.51751333661377,
+    "decode_tok_per_s_steps": 5.24175709459671,
+    "lm_head_calls": 338
+   },
+   "output_text": "the \"Emerald of the Sea.\" This item is mentioned in the document as a source of great power and wealth, capable of squeezing lemons without making them smaller. The Emerald of the Sea is a symbol of the power of the multilateral development banks to leverage the private sector",
+   "reproduces_saved_prediction": true,
+   "output_head": "the \"Emerald of the Sea.\" This item is mentioned in the document as a source of great power and wealth, capable of squee"
+  }
+ ]
+}
