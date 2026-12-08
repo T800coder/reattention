@@ -22,17 +22,17 @@ Methods:
 
 | Task | B0 minus M0 | B1 minus M0 | M1 (INT8) minus M0 |
 | --- | --- | --- | --- |
-| HotpotQA | +1.59 [-3.45, +6.57] | -20.72 * | +0.33 [-1.93, +2.48] |
-| 2WikiMQA | -0.95 [-6.45, +4.32] | -2.17 * | +0.12 [-1.57, +1.82] |
-| NarrativeQA | **-3.42 [-6.84, -0.10]** | -16.93 * | -0.48 [-1.76, +0.78] |
-| Passage retrieval | **+5.50 [+0.50, +11.00]** | -2.38 * | -0.50 [-2.50, +1.50] |
+| HotpotQA | +1.59 [-3.45, +6.57] | **-20.72 [-26.78, -14.86]** | +0.33 [-1.93, +2.48] |
+| 2WikiMQA | -0.95 [-6.45, +4.32] | -2.18 [-8.65, +4.11] | +0.12 [-1.57, +1.82] |
+| NarrativeQA | **-3.42 [-6.84, -0.10]** | **-16.93 [-21.27, -12.65]** | -0.48 [-1.76, +0.78] |
+| Passage retrieval | **+5.50 [+0.50, +11.00]** | -2.38 [-5.00, +0.12] | -0.50 [-2.50, +1.50] |
 | MultiFieldQA | **+9.19 [+4.67, +13.96]** | **+7.34 [+2.29, +12.44]** | not run |
 | Qasper | -0.87 [-3.93, +2.09] | **+5.27 [+1.89, +8.76]** | not run |
 | TREC | -1.50 [-5.00, +2.00] | **-5.50 [-10.50, -0.50]** | not run |
 | GovReport | +0.69 [-0.04, +1.40] | -0.07 [-1.50, +1.35] | not run |
 
 Jobs: M0 270989 (first 4 tasks) and 422491 (last 4); B0 421949 and 422493; B1 271315 and 422667; M1 422492.
-Bold: CI excludes zero. * No paired CI was computed for B1 vs M0 on the July tasks; the value is the
+Bold: CI excludes zero. B1 vs M0 on the first 4 tasks: `raw/v2_runs/ci_271315_vs_270989.json` (no-GPU rescore, Phase 5).
 difference of the two means (B1 vs B0 paired CIs are in `raw/v2_runs/ci_421949_vs_271315.json`).
 
 ### LLaMA-3-8B-Instruct (authors' ReAttention settings), paired differences vs M0 (job 423488)
@@ -90,8 +90,8 @@ Pass mark fixed on 14 Nov 2026, before any run: mean gain of at least +15 points
 Gate job 422892 confirmed the patched code reproduces the saved July prediction with both fixes switched off.
 F3 is the only fix whose gain has a CI excluding zero at both depths. F1's depth-50% CI includes zero.
 
-**Not measured yet:** F1 and F3 on the full 5-depth grid, at 128K, and on LongBench. Until then the
-screen shows they help mid-document retrieval at 64K, not that they are safe everywhere.
+Both passing fixes then went to Phase 5 confirmation (section 5): **F3 CONFIRMED, F1 NOT CONFIRMED**
+(F1 collapses retrieval at depth 0%).
 
 ### LLaMA-3-8B-Instruct, 64K, 10 trials per depth (job 423637)
 
@@ -99,30 +99,37 @@ screen shows they help mid-document retrieval at 64K, not that they are safe eve
 | --- | --- | --- | --- | --- |
 | 100 | 100 | 71.11 [42.18, 100] | 80.93 [52.44, 100] | 100 |
 
-## 3. Memory and speed (job 422312, Llama-2-7B-chat)
+## 3. Memory and speed (Llama-2-7B-chat)
 
-One saved July prompt per length, 32 new tokens, fresh process per run. Weights: 12.55 GiB.
+One saved July prompt per length, fresh process per run. Weights: 12.55 GiB. Job 422312 measured 32K and
+64K; job 424338 (fixed profiler, Phase 5) re-measured them, added INT8 at 128K and 200K, and measured decode
+speed from per-step timestamps (64 new tokens; 32 at 128K/200K).
 
-| Length (real tokens) | Peak memory, 16-bit cache | Peak memory, INT8 cache | Saving | Prefill tok/s, 16-bit vs INT8 (median of 3) |
-| --- | --- | --- | --- | --- |
-| 32K (35,336) | 30.13 GiB | 21.94 GiB | 27.2% total; 46.6% above weights | 980.5 vs 1476.2 |
-| 64K (71,715) | 48.16 GiB | 31.51 GiB | 34.6% total; 46.8% above weights | 375.0 vs 875.9 |
-| 128K (144,441) | out of memory (78.12 GiB in use) | not measured * | | |
-| 200K (227,374) | not run | not measured * | | |
+| Length (real tokens) | 16-bit peak | INT8 peak | Saving | Prefill tok/s, 16-bit vs INT8 | Decode tok/s, 16-bit vs INT8 |
+| --- | --- | --- | --- | --- | --- |
+| 32K (35,336) | 30.15 GiB | 22.06 GiB | 26.8% | 992.4 vs 1228.7 | 8.13 vs 5.93 |
+| 64K (71,715) | 48.17 GiB | 31.64 GiB | 34.3% | 480.7 vs 865.9 | 5.24 vs 3.75 |
+| 128K (144,441) | out of memory (78.12 GiB in use, July 271513; again in 422312) | **50.76 GiB** | runs only with INT8 | n/a vs 502.3 | n/a vs 1.92 |
+| 200K (227,374) | not run | **72.60 GiB** | runs only with INT8 | n/a vs 230.9 | n/a vs 1.44 |
 
-\* The profiler initialised CUDA before the INT8 module set `PYTORCH_CUDA_ALLOC_CONF=max_split_size_mb:24`,
-so the allocator setting never took effect and both INT8 long runs ran out of memory with about 28.7 GiB
-reserved but unused. The same INT8 code ran 128K and 200K to completion inside OpenCompass in July
-(jobs 272261, 272492), where the setting does apply. The fixed re-profile is `jobs/p5_profile.sh` (Phase 5); not run yet.
+All from job 424338 (median of 3 repeats at 32K/64K, 1 run at 128K/200K). Job 422312's 32K/64K peaks
+(30.13/21.94, 48.16/31.51 GiB) agree within 0.13 GiB.
 
-Decode speed: not reliably measured. The three repeats varied by more than 10x (for example 0.35 to 7.76 tok/s at
-32K, 16-bit), so no decode figure is reported.
-
-The INT8 runs did not reproduce the 16-bit saved predictions word for word (0/3 at 32K and 64K); their answers
-were fluent and on-task. The 16-bit runs reproduced them 3/3.
+- INT8 makes prefill faster (less data for the selection scan to read) but decode **slower** by 27 to 28%
+  (dequantizing the selected tokens every step). Both are measured; the reasons are interpretation.
+- The 128K and 200K INT8 runs reproduced the July INT8 saved predictions (1/1 each), so Phase 5's 128K runs
+  pair with July job 272261.
+- Job 422312's INT8 128K/200K out-of-memory was a profiler bug: CUDA started before the INT8 module set
+  `PYTORCH_CUDA_ALLOC_CONF=max_split_size_mb:24`, leaving about 28.7 GiB reserved but unusable. Fixed in the
+  profiler; job 423937 (an earlier re-profile with the setting exported in the job script) measured the same
+  50.76 and 72.60 GiB peaks.
+- The INT8 runs do not reproduce the 16-bit saved predictions word for word (0/3 at 32K and 64K); their
+  answers are fluent and on-task.
 
 ## 4. Process notes
 
+- F3 on the last 4 LongBench tasks was started by job 424637 and finished by job 425333 in the same run
+  folder (OpenCompass resumes finished tasks); both manifests show identical code.
 - Jobs 422960 and 422961 were earlier submissions of F1 and F3; the results above are from the completed
   resubmissions 423296 and 423297. Job 423490 (LLaMA-3 NIAH) was cancelled after 3 minutes and rerun as 423637.
 - From Phase 2 on, up to 3 jobs ran in parallel (changed from one at a time, commit "allow up to 3 parallel jobs").
@@ -161,7 +168,7 @@ Pre and post gate jobs both completed. **OC_P5_PATCH:** `e8c81416e9e794771c82a10
 | 0% | 100.00 [100.00, 100.00] | +0.00 [+0.00, +0.00] |
 | 25% | 51.88 [22.93, 80.83] | +38.43 [+9.76, +67.15] |
 | 50% | 71.21 [42.41, 100.00] | +19.09 [-19.25, +57.35] |
-| 75% | 90.43 [71.28, 100.00] | -0.05 [-0.15, +0.00] |
+| 75% | 90.38 [71.13, 100.00] | -0.05 [-0.15, +0.00] |
 | 100% | 100.00 [100.00, 100.00] | +0.00 [+0.00, +0.00] |
 
 128K INT8 NIAH, job 424442 vs July baseline 272261:

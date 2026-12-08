@@ -35,19 +35,20 @@ simple alternatives, and why does it miss facts in the middle of long documents?
 ## Results
 
 **Context and memory.** 200,000 nominal tokens (227,374 real) on one 80 GB A100, about 55 times
-the native window (job 272492). At 32K and 64K the INT8 cache cut peak memory from 30.13 to 21.94 GiB
-and from 48.16 to 31.51 GiB, removing 47% of the memory above the 12.55 GiB of weights, and prefill
-was faster (1,476 vs 981 and 876 vs 375 tok/s; job 422312). INT8 memory at 128K and 200K: not measured
-(a profiler bug; see Limitations). On LongBench, INT8 vs 16-bit differs by at most 0.5 points per
-task with every CI spanning zero (job 422492).
+the native window (job 272492). Peak memory with the INT8 cache: 22.06 GiB at 32K, 31.64 at 64K, 50.76
+at 128K and 72.60 at 200K; the 16-bit cache needs 30.15 and 48.17 GiB at 32K and 64K and runs out of
+memory at 128K (job 424338). INT8 removes about 47% of the memory above the 12.55 GiB of weights. It
+makes prefill faster (1,229 vs 992 tok/s at 32K, 866 vs 481 at 64K) and decode 27 to 28% slower
+(5.93 vs 8.13 tok/s at 32K), since selected tokens are dequantized every step. On LongBench, INT8 vs
+16-bit differs by at most 0.5 points per task with every CI spanning zero (job 422492).
 
 **LongBench, Llama-2-7B-chat, 8 tasks, 200 samples each** (paired difference vs ReAttention, 95% CI):
 
 | Task | Truncate to 3,500 | Dynamic NTK x8 |
 | --- | --- | --- |
-| HotpotQA | +1.6 [-3.5, +6.6] | -20.7 |
-| NarrativeQA | -3.4 [-6.8, -0.1] | -16.9 |
-| Passage retrieval | +5.5 [+0.5, +11.0] | -2.4 |
+| HotpotQA | +1.6 [-3.5, +6.6] | -20.7 [-26.8, -14.9] |
+| NarrativeQA | -3.4 [-6.8, -0.1] | -16.9 [-21.3, -12.7] |
+| Passage retrieval | +5.5 [+0.5, +11.0] | -2.4 [-5.0, +0.1] |
 | MultiFieldQA | +9.2 [+4.7, +14.0] | +7.3 [+2.3, +12.4] |
 | Qasper | -0.9 [-3.9, +2.1] | +5.3 [+1.9, +8.8] |
 | TREC | -1.5 [-5.0, +2.0] | -5.5 [-10.5, -0.5] |
@@ -82,25 +83,36 @@ pass mark +15 at both depths, fixed beforehand):
 | F2 fewer spans | 10.3 (-3.1) | 7.2 (-35.2) | fail |
 | Control, temperature 1.2 | 4.0 (-9.4) | 4.2 (-38.2) | fail |
 
-Both passing fixes act on *where* the selected text sits in the compacted window, not on *what*
-is selected, which fits the probe: the needle is retrieved but lands mid-sequence where the model
-attends weakly. F3 is the stronger result, with CIs excluding zero at both depths.
+**Confirmation** (rules fixed before running: 64K middle gain at least +15, 128K middle gain above 0,
+no end depth down more than 10, no LongBench task reliably worse by 2 or more; 10 trials per depth,
+paired with the July runs):
+
+| | 64K, depth 0 / 25 / 50 / 75 / 100% | 128K INT8, depth 0 / 25 / 50 / 75 / 100% | LongBench | Verdict |
+| --- | --- | --- | --- | --- |
+| Baseline (271582, 272261) | 100 / 13.5 / 52.1 / 90.4 / 100 | 90.3 / 23.1 / 32.7 / 80.8 / 100 | | |
+| F3 | 100 / **51.9** / **71.2** / 90.4 / 100 | **100** / **33.1** / **71.2** / 71.2 / 100 | no task worse | **confirmed** |
+| F1 | **23.2** / 71.2 / 71.2 / 90.3 / 100 | **22.9** / 61.7 / 80.8 / 61.6 / 100 | no task worse | not confirmed |
+
+(Jobs 424441 to 425510.) F1 gained most in the middle but broke the start of the document, likely because ordering spans
+by relevance separates the text just after the opening block from that block. F3 helped at every middle depth
+at both lengths without breaking either end; its 128K depth-75% fell 9.5 points, inside the pre-set
+limit. On 8 LongBench tasks F3 moved scores between -1.6 and +2.2 points, with only GovReport reliably
+different (+1.0). Both fixes act on how the selected text is positioned, not on what is selected, which
+fits the probe: the needle is retrieved but sits mid-view where the model attends weakly. The 2-depth
+screen alone would have favoured F1; only the full-grid confirmation separated them.
 
 ## Limitations
 
-- F1 and F3 are screened only at 64K on two depths. Full 5-depth grid, 128K, and LongBench: not run,
-  so they may cost accuracy elsewhere.
-- INT8 memory at 128K and 200K was not measured: the profiler initialised CUDA before the INT8 module
-  set its allocator option, and ran out of memory with about 28.7 GiB reserved but unused. A fixed job is written.
-- Decode speed was too noisy across repeats to report.
-- NIAH uses 10 trials per depth except the 30-trial screen; 64K CIs are wide.
-- Memory still grows linearly with document length; INT8 only roughly halves the cache.
+- Confirmation used 10 trials per depth; several CIs are wide (F3 at 64K, depth 50%: +19.1 [-19.3, +57.4]).
+- F3 was confirmed on Llama-2 only; not tested on LLaMA-3.
+- Memory still grows linearly with document length; INT8 roughly halves the cache and slows decode.
+- NIAH is synthetic: one out-of-place sentence in unrelated text.
 - The July runs were fp16, not bf16 as first recorded (the wrapper hard-codes fp16).
 
 ## Takeaway
 
-Training-free context extension to 200K on one GPU works mechanically, and an INT8 cache makes it
-affordable at no accuracy cost. But on standard long-document QA, ReAttention does not beat
+Training-free context extension to 200K on one GPU works mechanically, and an INT8 cache makes it fit
+(72.60 GiB at 200K) at no accuracy cost. On standard long-document QA, ReAttention does not beat
 truncation, and on a stronger model it loses to Dynamic NTK. Its weak spot is the middle of the
-document, and a zero-cost change to positional bases recovers about 32 points there. Next: confirm
-F3 on the full grid, 128K and LongBench.
+document, and a zero-cost change to positional bases (F3) recovers much of it at 64K and 128K without
+hurting the ends or LongBench, confirmed under rules fixed before the runs.
